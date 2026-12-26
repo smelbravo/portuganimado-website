@@ -30,9 +30,41 @@ globalThis.posterRegions=(()=>{
      posterRank:image?rank(image,details.original_language):9
    };
  }
+ // Capas já revistas no catálogo. Evita trocar séries por capas de um episódio.
+ const regionalTMDB={
+  "tt0472181": "https://image.tmdb.org/t/p/w500/uu0UMXjkBQTUGX8g2Iwn6JzsTiM.jpg",
+  "tt0065106": "https://image.tmdb.org/t/p/w500/lljP7K8qKopdawmrvdauxI6uISb.jpg",
+  "tt0179552": "https://image.tmdb.org/t/p/w500/umlovDiFIbnR0mkFsDzmiHoxVOH.jpg",
+  "tt0112175": "https://image.tmdb.org/t/p/w500/djtaj7BaymIoAwbNPGfnORUqwO9.jpg"
+};
+ const verified={
+  "tt0293731": {
+    "image": "https://static.wikia.nocookie.net/vozesportuguesas/images/3/30/Medabots.jpg/revision/latest?cb=20220620202434&path-prefix=pt",
+    "backup":"https://static.tvmaze.com/uploads/images/original_untouched/19/49895.jpg","backupCredit":"https://www.tvmaze.com/shows/4096/medabots",
+    "source": "https://wikidobragens.fandom.com/pt/wiki/Medabots"
+  },
+  "tt1569361": {
+    "image": "https://static.wikia.nocookie.net/vozesportuguesas/images/0/04/Oliver_e_benji_desafio_europeu.png/revision/latest?cb=20210920181545&path-prefix=pt",
+    "source": "https://wikidobragens.fandom.com/pt/wiki/Campe%C3%B5es:_Oliver_e_Benji_-_Desafio_Europeu"
+  }
+};
  function url(film){
+   const regional=verified[film.imdb];
+   if(regional && film.posterRank!==0 && !film.ptPoster)return regional.image;
    if(film.ptPoster && film.posterRank!==0)return film.ptPoster;
+   if(regionalTMDB[film.imdb] && film.posterRank!==0)return regionalTMDB[film.imdb];
    return film.localizedPoster||film.ptPoster||film.localPoster||film.poster||"";
  }
- return {choose,url};
+ function credit(film){
+   const image=verified[film.imdb];
+   if(regionalTMDB[film.imdb] && url(film)===regionalTMDB[film.imdb])return {name:"TMDB",url:"https://www.themoviedb.org/"};
+   if(image && image.image===url(film))return {name:"Wiki Dobragens Portuguesas",url:image.source};
+   return null;
+ }
+ function alternative(film){
+   const image=verified[film.imdb];
+   if(!image || image.image!==url(film))return "";
+   return image.backup || film.localizedPoster || "";
+ }
+ return {choose,url,credit,alternative};
 })();
