@@ -78,3 +78,13 @@ Fontes: https://www.themoviedb.org/ e https://www.omdbapi.com/. Em caso de mudan
 Os cartazes são escolhidos por país e idioma em posters.js. Uma edição PT-PT confirmada tem prioridade sobre uma correspondência por idioma.
 
 Cartazes de Medabots e Campeões: Oliver e Benji — Desafio Europeu consultados na Wiki Dobragens Portuguesas (wikidobragens.fandom.com). Alternativa de Medabots: TVmaze (https://www.tvmaze.com/). Os créditos dos cartazes aparecem nas fichas.
+
+### Traduzir ou corrigir um episódio
+
+1. Abre **Abrir Editor.cmd** na cópia local. Em **Editar fichas existentes**, procura a série e prime **Episódios**. Este atalho altera só os títulos. Mantém os ficheiros, as autorizações e o histórico de visualização.
+2. Escolhe a temporada. **Por traduzir** mostra os que ainda estão em inglês. **Sem título** mostra os que só têm número. A pesquisa aceita o título ou o número. Cada ligação **Pesquisar** abre uma pesquisa externa com a série, temporada, episódio e título de referência.
+3. **Atualizar pela API** consulta os últimos dados da sincronização diária (TMDB e TVmaze). As novas séries com identificação IMDb entram na sincronização após a publicação. Quando houver títulos da edição PT-PT no arquivo de Homem-Aranha, esses títulos têm prioridade sobre os da API.
+4. Escreve só o nome no campo personalizado. Podes mudar de temporada sem perder o texto. **Automático** remove a escolha manual desse episódio depois de guardares. Um título personalizado prevalece sobre a atualização diária.
+5. Usa **Guardar títulos**, **Rever alterações** e **Publicar no GitHub e Pages**. Para novas fichas, seleciona os vídeos, abre **Títulos dos episódios**, usa **Aplicar à ficha** e guarda a ficha normalmente.
+
+Os nomes personalizados ficam em `catalog.js` no campo `episodeTitles`, com chaves como `1x2` para T1E2. Duas versões do mesmo episódio partilham o nome. O leitor acrescenta o prefixo «Episódio N — ». Em ficheiros sem temporada e número reconhecíveis, o editor não inventa uma associação.

@@ -61,7 +61,7 @@ await collectEpisodes({imdb:"tt0077013",type:"series"},record,["T2.E07.mp4","S2E
 });
 assert.deepEqual(requested,["tv/12/season/2/episode/7/translations"]);
 assert.deepEqual(record.episodes,{"2x7":{pt:"Título português"}});
-const seriesEntry=evaluate("entries.find(e=>e.approved?.length>5)");
+const seriesEntry={...evaluate("entries.find(e=>e.approved?.length>5)"),episodeTitles:{}};
 const fileInfo=scope.episodeInfo({name:"S02E07.mp4"});
 const filmEntry=scope.filmFor(seriesEntry);
 const oldEpisodeData=filmEntry.episodes;
@@ -82,6 +82,38 @@ for(const show of shows){
    if(!sourceTitle)continue;
    const label=scope.episodeLabel(file,show);
    assert.ok(label.includes(" — "),show.id+" "+key);
-   if(/1994-pt-pt$/i.test(show.id) && key==="1x1")assert.match(label,/Lagarto/i);
+   if(/1994-pt-pt$/i.test(show.id) && key==="1x1" && !show.episodeTitles?.[key])assert.match(label,/Lagarto/i);
  }
 }
+
+import {withEpisodeTitles} from "./catalog.mjs";
+
+// A edição altera apenas o texto. Duas temporadas e dois formatos do mesmo episódio.
+const originalShow={id:"serie-teste",title:"Série de teste",files:["S01E01.mp4","S01E01.webm","T2.E01.mp4"],film:{imdb:"tt1234567",type:"series"},year:"1999"};
+const customShow=withEpisodeTitles(originalShow,{"1x1":"  A ilha perdida  ","2x1":"A segunda ilha"});
+assert.deepEqual(customShow.episodeTitles,{"1x1":"A ilha perdida","2x1":"A segunda ilha"});
+assert.deepEqual(customShow.files,originalShow.files);
+assert.equal(originalShow.episodeTitles,undefined);
+assert.equal(changes([originalShow],[customShow])[0].titles,2);
+assert.equal(changes([customShow],[withEpisodeTitles(customShow,{"2x1":"A segunda ilha"})])[0].titles,1);
+assert.deepEqual(withEpisodeTitles(customShow,{}),originalShow);
+assert.throws(()=>withEpisodeTitles(originalShow,{"3x1":"Não existe"}));
+assert.throws(()=>withEpisodeTitles(originalShow,{"1x1":"A".repeat(181)}));
+assert.throws(()=>withEpisodeTitles(originalShow,{"1x1":42}));
+assert.throws(()=>withEpisodeTitles(originalShow,{"1x1":"linha\nextra"}));
+
+scope.testSeries=customShow;
+evaluate("installArchive(testSeries)");
+const entryForEdit=evaluate("entries.find(e=>e.id===testSeries.id)");
+const filmForEdit=scope.filmFor(entryForEdit);
+filmForEdit.episodes={"1x1":{en:"First Island"}};
+const labelForEdit=name=>scope.episodeLabel(scope.episodeInfo({name}),entryForEdit);
+assert.equal(labelForEdit("S01E01.mp4"),"T1 · Episódio 1 — A ilha perdida");
+filmForEdit.episodes["1x1"]={pt:"Novo título da API"};
+assert.equal(labelForEdit("S01E01.webm"),"T1 · Episódio 1 — A ilha perdida");
+assert.equal(labelForEdit("T2.E01.mp4"),"T2 · Episódio 1 — A segunda ilha");
+entryForEdit.episodeTitles={};
+assert.equal(labelForEdit("S01E01.mp4"),"T1 · Episódio 1 — Novo título da API");
+console.log("OK: títulos personalizados, revisão, temporadas e reposição automática.");
+
+assert.equal(changes([originalShow],[customShow])[0].action,"Títulos");

@@ -16,18 +16,19 @@ function publicVideos(item) {
 
 function installArchive(record) {
  const {id,title,film,files} = record;
+ const episodeTitles=record.episodeTitles||{};
  const series = film?.type === "series";
  const entry = {id,title,year:record.year,type:record.category||"Live-action",format:series?"Série":"Filme",
    genre:film?.genres?.[0] || "Outro",desc:record.description,quality:"",seasons:1,
    tone:"#5f566c",source:"Internet Archive",lang:record.language||"Idioma por confirmar",live:true,
-   authorized:files.length>0,approved:files,i:-1};
+   authorized:files.length>0,approved:files,episodeTitles,i:-1};
  const index = entries.findIndex(item => item.id===id);
  if(index<0) entries.unshift(entry);
  else if(!film) {
-   entries[index]={...entries[index],authorized:files.length>0,approved:files};
+   entries[index]={...entries[index],authorized:files.length>0,approved:files,episodeTitles};
    return;
  }
- else entries[index]={...entries[index],title,year:record.year,desc:record.description,format:entry.format,authorized:entry.authorized,approved:files};
+ else entries[index]={...entries[index],title,year:record.year,desc:record.description,format:entry.format,authorized:entry.authorized,approved:files,episodeTitles};
  filmData[id]={...film,overviewPT:record.description};
 }
 

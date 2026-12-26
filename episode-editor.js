@@ -1,0 +1,185 @@
+// O atalho das fichas existentes não precisa de voltar a consultar ou aprovar vídeos.
+function titlesForFiles(titles,files){
+ const allowed=episodeNames.numbered(files);
+ const kept=Object.entries(titles||{}).filter(([id])=>allowed.has(id));
+ return episodeNames.validate(Object.fromEntries(kept),files);
+}
+
+function updateEpisodeShortcut(group,item){
+ group.querySelector(".edit-episodes")?.remove();
+ const record=window.archiveCatalog.find(x=>x.id===item.id);
+ if(!record || item.format!=="Série")return;
+ const count=episodeNames.numbered(record.files).size;
+ if(!count)return;
+ const edit=document.createElement("button");
+ edit.className="secondary edit-episodes";
+ edit.textContent="Episódios · "+count;
+ edit.setAttribute("aria-label","Editar episódios de "+item.title);
+ edit.onclick=()=>openEpisodeEditor(record,filmFor(item));
+ group.append(edit);
+}
+
+function selectedVideos(){
+ return Array.from(document.querySelectorAll("#videos input:checked"),input=>input.value);
+}
+function updateDraftTitles(){
+ field("editDraftTitles").hidden=field("kind").value!=="series" || !episodeNames.numbered(selectedVideos()).size;
+}
+
+function openEpisodeEditor(record,film,inDraft=false){
+ const seriesTitle=record.title||entries.find(e=>e.id===record.id)?.title||film?.name||record.id;
+ const dialog=field("episodeEditor"),rows=field("episodeRows"),season=field("episodeSeason");
+ const search=field("episodeSearch"),filter=field("episodeFilter");
+ const save=field("saveEpisodes"),refresh=field("episodeRefresh"),feedback=field("episodeFeedback");
+ const numbered=episodeNames.numbered(record.files);
+ const initial=titlesForFiles(record.episodeTitles,record.files);
+ const edits={...initial};
+ const item=applyRatings({...film});
+ const lines=[];
+ let saving=false;
+ const changed=()=>Array.from(numbered.keys()).filter(key=>initial[key]!==edits[key]);
+ const fold=value=>value.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
+ const section=document.createElement("div");
+ field("episodesSeries").textContent=seriesTitle;
+ search.value=filter.value="";
+ season.replaceChildren();
+ const seasons=new Set(Array.from(numbered.values(),f=>f.season));
+ for(const n of [...seasons].sort((a,b)=>a-b))season.add(new Option("Temporada "+n,n));
+ if(seasons.size>1)season.add(new Option("Todas as temporadas",""));
+ rows.replaceChildren(section);
+ feedback.textContent=localEditor?"":"Pré-visualização. Abre o atalho local para guardar as alterações.";
+ save.textContent=inDraft?"Aplicar à ficha":"Guardar títulos";
+ refresh.disabled=false;
+
+ function updateCount(){
+   const changes=changed().length;
+   const shown=lines.filter(line=>!line.row.hidden).length;
+   field("episodeCount").textContent=shown+" de "+lines.length+" episódios · "+changes+(changes===1?" alteração":" alterações");
+   save.disabled=saving || !changes || !localEditor;
+ }
+ function filterRows(){
+   const query=fold(search.value.trim());
+   for(const line of lines){
+     const {key,file,source,row}=line;
+     const manual=edits[key];
+     const category=filter.value;
+     const matchesFilter=!category ||
+        category==="manual" && manual ||
+        category==="translate" && !manual && source.text && source.source.endsWith("EN") ||
+        category==="missing" && !manual && !source.text ||
+        category==="changed" && manual!==initial[key];
+     const searchable=fold([key,"Episódio "+file.number,source.text,manual,file.name].join(" "));
+     row.hidden=!!(season.value && Number(season.value)!==file.season) || !matchesFilter || !( /^\d+$/.test(query) ? Number(query)===file.number : searchable.includes(query));
+   }
+   empty.hidden=lines.some(line=>!line.row.hidden);
+   updateCount();
+ }
+ function lookupLink(file,source){
+   const code="S"+String(file.season).padStart(2,"0")+"E"+String(file.number).padStart(2,"0");
+   const q=[seriesTitle,code,source.text,"Portugal"].filter(Boolean).join(" ");
+   return "https://www.google.com/search?q="+encodeURIComponent(q);
+ }
+ for(const [key,file] of [...numbered].sort(([,a],[,b])=>a.season-b.season || a.number-b.number)){
+   const row=document.createElement("div");
+   row.className="title-line";
+   row.innerHTML='<div class="episode-reference"><strong></strong><span></span><small></small></div>'+
+     '<div class="episode-edit"><input type="text" maxlength="180" autocomplete="off" placeholder="Escrever título em PT-PT"><div>'+
+     '<button type="button" class="episode-reset">Automático</button><a target="_blank" rel="noopener noreferrer">Pesquisar ↗</a></div></div>';
+   const label="T"+file.season+" · Episódio "+file.number;
+   const input=row.querySelector("input"),reset=row.querySelector("button");
+   row.querySelector("strong").textContent=label;
+   input.setAttribute("aria-label","Título personalizado · "+label);
+   input.value=edits[key]||"";
+   reset.setAttribute("aria-label","Automático · "+label);
+   const line={file,key,row,input};
+   function render(){
+     line.source=episodeNames.automatic(record,file,item);
+     row.querySelector("span").textContent=line.source.text || "Sem título";
+     row.querySelector("small").textContent=(edits[key]?"Personalizado · ":"")+line.source.source;
+     row.querySelector("a").href=lookupLink(file,line.source);
+     row.querySelector("a").setAttribute("aria-label","Pesquisar · "+label);
+     reset.disabled=!edits[key];
+     row.classList.toggle("changed-title",edits[key]!==initial[key]);
+     row.title=file.name;
+   }
+   input.oninput=()=>{
+     if(input.value.trim())edits[key]=input.value.trim();
+     else delete edits[key];
+     render();
+     updateCount();
+   };
+   reset.onclick=()=>{input.value="";input.oninput();input.focus()};
+   line.render=render;
+   render();
+   lines.push(line);
+   section.append(row);
+ }
+ const empty=document.createElement("p");
+ empty.textContent="Não há episódios para este filtro.";
+ rows.append(empty);
+ search.oninput=filter.onchange=season.onchange=filterRows;
+ refresh.onclick=async()=>{
+   refresh.disabled=true;
+   feedback.textContent="A consultar os títulos das APIs…";
+   try{
+     if(!item.imdb)throw Error("Escolhe primeiro a série correspondente no Cinemeta.");
+     const snapshot=await requestJSON(ratingsURL+"?episodes="+Date.now());
+     if(!dialog.open || rows.firstChild!==section)return;
+     const data=snapshot?.items?.[item.imdb];
+     if(!data?.episodes || !useSnapshot(snapshot))throw Error("Sem dados novos. As novas séries são consultadas após a publicação.");
+     applyRatings(item);
+     lines.forEach(line=>line.render());
+     filterRows();
+     feedback.textContent="Títulos atualizados a partir das APIs. As traduções personalizadas foram mantidas.";
+   }catch(error){
+     if(rows.firstChild===section)feedback.textContent=error.message.startsWith("Escolhe")||error.message.startsWith("Sem dados")?error.message:"A consulta falhou. Mantive os títulos disponíveis e as tuas alterações.";
+   }finally{if(rows.firstChild===section)refresh.disabled=false}
+ };
+ function leave(){
+   if(!saving && (!changed().length || confirm("Descartar os títulos que ainda não guardaste?")))dialog.close();
+ }
+ dialog.oncancel=event=>{event.preventDefault();leave()};
+ field("leaveEpisodes").onclick=leave;
+ save.onclick=async()=>{
+   if(saving || !localEditor || !changed().length)return;
+   let titles;
+   try{titles=episodeNames.validate(edits,record.files)}
+   catch{feedback.textContent="Usa um título de até 180 caracteres, sem quebras de linha.";return}
+   const count=changed().length;
+   if(inDraft){
+     draft.episodeTitles={...draft.previous?.episodeTitles,...draft.episodeTitles};
+     for(const key of numbered.keys())delete draft.episodeTitles[key];
+     Object.assign(draft.episodeTitles,titles);
+     message.textContent="Títulos aplicados. Guarda a ficha para manter as alterações.";
+     dialog.close();
+     return;
+   }
+   saving=true;
+   updateCount();
+   section.inert=true;
+   feedback.textContent="A guardar os títulos…";
+   try{
+     const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({action:"episodeTitles",id:record.id,previous:record,episodeTitles:titles})});
+     if(response.status===409)throw Error("O catálogo mudou. Copia as traduções e recarrega o editor antes de guardar.");
+     if(!response.ok)throw Error("Não foi possível guardar. Confirma que abriste o editor local atualizado.");
+     const saved=await response.json();
+     delete record.episodeTitles;
+     Object.assign(record,saved);
+     const entry=entries.find(e=>e.id===record.id);
+     entry.episodeTitles=record.episodeTitles||{};
+     clearReview();
+     dialog.close();
+     const open=document.createElement("a");
+     open.href="./#titulo/"+encodeURIComponent(record.id);
+     open.textContent="Ver ficha ↗";
+     message.textContent=seriesTitle+" · "+count+(count===1?" título guardado. ":" títulos guardados. ");
+     message.append(open);
+     message.scrollIntoView({block:"center"});
+   }catch(error){feedback.textContent=error.message}
+   finally{saving=false;section.inert=false;updateCount()}
+ };
+ filterRows();
+ dialog.showModal();
+ field("leaveEpisodes").focus({preventScroll:true});
+}

@@ -19,13 +19,35 @@ globalThis.episodeNames=(()=>{
    if(!value)return "";
    return clean(value.replaceAll("_"," ").replace(/Assassinsos/i,"Assassinos"));
  }
+ function key(file){return file.season+"x"+file.number}
+ function automatic(entry,file,film){
+   const record=film?.episodes?.[key(file)];
+   const archiveName=archivePT(entry,file);
+   if(archiveName)return {text:archiveName,source:"Arquivo PT-PT"};
+   const pt=clean(record?.pt);
+   if(pt)return {text:pt,source:"TMDB · PT-PT"};
+   const en=clean(record?.en);
+   if(en)return {text:en,source:(record.source==="tvmaze"?"TVmaze":"TMDB")+" · EN"};
+   return {text:"",source:"Sem título confirmado"};
+ }
  function title(entry,file){
    if(file.number===null)return file.name;
-   const prefix="Episódio "+file.number;
-   const key=file.season+"x"+file.number;
-   const record=filmFor(entry).episodes?.[key];
-   const name=archivePT(entry,file)||clean(record?.pt)||clean(record?.en);
-   return name?prefix+" — "+name:prefix;
+   const manual=entry.episodeTitles?.[key(file)];
+   const name=typeof manual==="string" && manual.trim() || automatic(entry,file,filmFor(entry)).text;
+   return "Episódio "+file.number+(name?" — "+name:"");
  }
- return {info,clean,title};
+ function numbered(files){
+   return new Map(files.map(name=>info({name})).filter(f=>f.number!==null).map(f=>[key(f),f]));
+ }
+ function validate(titles,files){
+   if(!titles || typeof titles!=="object" || Array.isArray(titles))throw Error("Lista de títulos inválida.");
+   const allowed=numbered(files);
+   const result={};
+   for(const [id,value] of Object.entries(titles)){
+     if(!allowed.has(id) || typeof value!=="string" || value.trim().length>180 || /[\x00-\x1f\x7f]/.test(value))throw Error("Título de episódio inválido.");
+     if(value.trim())result[id]=value.trim();
+   }
+   return result;
+ }
+ return {info,clean,key,automatic,title,numbered,validate};
 })();
