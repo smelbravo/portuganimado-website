@@ -251,7 +251,15 @@ window.archiveCatalog = [
       "[CESM].Megaman.NT.Warrior.T1.E50.(2011-10-10).[C38AC215].mp4",
       "[CESM].Megaman.NT.Warrior.T1.E51.(2011-10-11).[FBF7C090].mp4",
       "[CESM].Megaman.NT.Warrior.T1.E52.(2011-10-12).[4AFB6F32].mp4"
-    ]
+    ],
+    "episodeTitles": {
+      "1x1": "Iniciar Megaman",
+      "1x2": "Metro Descontrolado",
+      "1x3": "Caos no Trânsito",
+      "1x4": "Conta até Três",
+      "1x5": "Os Peixes Robô Ficaram Loucos",
+      "1x6": "Temperatura Abaixo de Zero"
+    }
   },
   {
     "id": "os-smurfs-2011-pt-pt-720p",
