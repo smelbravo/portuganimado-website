@@ -19,14 +19,14 @@
         "1x2": {
           "en": "Return of the Screws"
         },
-        "1x6": {
-          "en": "Spaceship Superstars"
+        "1x4": {
+          "en": "The Legendary Medafighter"
         },
         "1x5": {
           "en": "The Old Man and the Sea Monster"
         },
-        "1x4": {
-          "en": "The Legendary Medafighter"
+        "1x6": {
+          "en": "Spaceship Superstars"
         },
         "1x7": {
           "en": "The Gimme Ghost"
@@ -37,11 +37,11 @@
         "1x9": {
           "en": "Cyandog Bites Back"
         },
-        "1x11": {
-          "en": "For Better for Worse (2)"
-        },
         "1x10": {
           "en": "For Better for Worse (1)"
+        },
+        "1x11": {
+          "en": "For Better for Worse (2)"
         },
         "1x12": {
           "en": "Mystery Medabot"
@@ -56,14 +56,17 @@
       "imdbRating": "6.8",
       "tmdbId": 5653,
       "episodes": {
-        "1x1": {
-          "en": "Jack In! MegaMan!"
+        "1x2": {
+          "en": "Subway Scramble!"
         },
         "1x3": {
           "en": "Traffic Signal Chaos!"
         },
-        "1x2": {
-          "en": "Subway Scramble!"
+        "1x1": {
+          "en": "Jack In! MegaMan!"
+        },
+        "1x5": {
+          "en": "Robotic Fish Gone Wild!"
         },
         "1x4": {
           "en": "Count to Three!"
@@ -71,17 +74,14 @@
         "1x6": {
           "en": "Ice Ice Baby!"
         },
-        "1x5": {
-          "en": "Robotic Fish Gone Wild!"
-        },
         "1x7": {
           "en": "Game Off!"
         },
-        "1x9": {
-          "en": "The Yoga Warrior!"
-        },
         "1x8": {
           "en": "Hot Tempers!"
+        },
+        "1x9": {
+          "en": "The Yoga Warrior!"
         },
         "1x10": {
           "en": "N1 Grand Prix!"
@@ -146,20 +146,20 @@
         "1x30": {
           "en": "Don't Mess with Mama Zap!"
         },
-        "1x31": {
-          "en": "The Great Curry NetBattle!"
-        },
         "1x32": {
           "en": "NetCity!"
         },
         "1x33": {
           "en": "The Virus Factory!"
         },
-        "1x35": {
-          "en": "Countdown to Catastrophe!"
+        "1x31": {
+          "en": "The Great Curry NetBattle!"
         },
         "1x34": {
           "en": "Electronic Money Panic!"
+        },
+        "1x35": {
+          "en": "Countdown to Catastrophe!"
         },
         "1x36": {
           "en": "DenTech City's Deep Freeze!"
@@ -173,20 +173,20 @@
         "1x39": {
           "en": "Guess Who's Coming to NetBattle?!"
         },
-        "1x41": {
-          "en": "The Incredible Rush!"
-        },
         "1x40": {
           "en": "Chess Mess!"
+        },
+        "1x41": {
+          "en": "The Incredible Rush!"
         },
         "1x42": {
           "en": "Working for Grave!"
         },
-        "1x44": {
-          "en": "KnightMan's Betrayal!"
-        },
         "1x43": {
           "en": "Take Me Out to the Ball Game!"
+        },
+        "1x44": {
+          "en": "KnightMan's Betrayal!"
         },
         "1x45": {
           "en": "To the Moon!"
@@ -200,14 +200,14 @@
         "1x48": {
           "en": "The VirusBeast!"
         },
-        "1x50": {
-          "en": "Bass!"
-        },
         "1x49": {
           "en": "Grave!"
         },
         "1x51": {
           "en": "The End of the End!"
+        },
+        "1x50": {
+          "en": "Bass!"
         },
         "1x52": {
           "en": "Secret of the Ayano-Kouji House!"
@@ -315,11 +315,11 @@
       "omdb": true,
       "imdbRating": "8.4",
       "episodes": {
-        "1x2": {
-          "pt": "A Viúva Negra."
-        },
         "1x1": {
           "pt": "Noite do Lagarto"
+        },
+        "1x2": {
+          "pt": "A Viúva Negra."
         },
         "1x3": {
           "pt": "A Volta do Destruidor de Aranha."
@@ -333,38 +333,38 @@
         "1x6": {
           "pt": "A Picada do Escorpião."
         },
-        "1x7": {
-          "pt": "Kraven O Caçador."
-        },
         "1x8": {
           "pt": "A Roupa Alienígena: Parte 1."
         },
         "1x9": {
           "pt": "A Roupa Alienígena: Parte 2."
         },
-        "1x11": {
-          "pt": "O Duende Macabro: Parte 1."
-        },
-        "1x10": {
-          "pt": "A Roupa Alienígena: Parte 3."
+        "1x7": {
+          "pt": "Kraven O Caçador."
         },
         "1x12": {
           "pt": "O Duende Macabro: Parte 2."
         },
-        "2x1": {
-          "pt": "Os Seis Traiçoeiros (Parte 01)."
+        "1x10": {
+          "pt": "A Roupa Alienígena: Parte 3."
+        },
+        "1x11": {
+          "pt": "O Duende Macabro: Parte 1."
         },
         "1x13": {
           "pt": "Dia do Camaleão."
         },
+        "2x1": {
+          "pt": "Os Seis Traiçoeiros (Parte 01)."
+        },
         "2x2": {
           "pt": "Os Seis Traiçoeiros (Parte 02)."
         },
-        "2x4": {
-          "pt": "Morte Aos Mutantes (Parte 01)."
-        },
         "2x3": {
           "pt": "Hydroman."
+        },
+        "2x4": {
+          "pt": "Morte Aos Mutantes (Parte 01)."
         },
         "2x5": {
           "pt": "Morte Aos Mutantes (Parte 02)."
@@ -405,20 +405,20 @@
         "3x3": {
           "pt": "O Ataque do Octobot."
         },
-        "3x5": {
-          "pt": "Homens Foguetes."
-        },
         "3x4": {
           "pt": "Chega O Duende Verde."
         },
         "3x6": {
           "pt": "Enganado."
         },
-        "3x8": {
-          "pt": "O Assassino Automato."
+        "3x5": {
+          "pt": "Homens Foguetes."
         },
         "3x7": {
           "pt": "O Homem Sem Medo."
+        },
+        "3x8": {
+          "pt": "O Assassino Automato."
         },
         "3x9": {
           "pt": "Tombstone."
@@ -450,11 +450,11 @@
         "4x4": {
           "pt": "O Retorno de Kraven."
         },
-        "4x6": {
-          "pt": "O Despertar."
-        },
         "4x5": {
           "pt": "Parceiros."
+        },
+        "4x6": {
+          "pt": "O Despertar."
         },
         "4x7": {
           "pt": "A Rainha Vampira."
@@ -468,11 +468,11 @@
         "4x10": {
           "pt": "O Rei Lagarto."
         },
-        "5x1": {
-          "pt": "O Casamento."
-        },
         "4x11": {
           "pt": "O Gatuno."
+        },
+        "5x1": {
+          "pt": "O Casamento."
         },
         "5x2": {
           "pt": "Os Seis Guerreiros Esquecidos (Parte 1)."
@@ -510,23 +510,23 @@
       "omdb": true,
       "imdbRating": "8.8",
       "episodes": {
-        "1x3": {
-          "en": "The First Friend"
+        "1x2": {
+          "en": "The Journey"
         },
         "1x1": {
           "en": "Remnant Island"
         },
-        "1x2": {
-          "en": "The Journey"
-        },
-        "1x4": {
-          "en": "The Barracuda"
+        "1x3": {
+          "en": "The First Friend"
         },
         "1x5": {
           "en": "Industria"
         },
         "1x6": {
           "en": "Dyce's Rebellion"
+        },
+        "1x4": {
+          "en": "The Barracuda"
         },
         "1x7": {
           "en": "Chase"
@@ -537,11 +537,11 @@
         "1x9": {
           "en": "The Salvage Ship"
         },
-        "1x11": {
-          "en": "Flight"
-        },
         "1x10": {
           "en": "Dr. Lao"
+        },
+        "1x11": {
+          "en": "Flight"
         },
         "1x12": {
           "en": "Core Block"
@@ -549,11 +549,11 @@
         "1x14": {
           "en": "A Day on the Island"
         },
-        "1x15": {
-          "en": "Wasteland"
-        },
         "1x13": {
           "en": "High Harbor"
+        },
+        "1x15": {
+          "en": "Wasteland"
         },
         "1x16": {
           "en": "Their Hut"
@@ -564,17 +564,14 @@
         "1x18": {
           "en": "Gunboat"
         },
+        "1x21": {
+          "en": "The Citizens Underground"
+        },
         "1x19": {
           "en": "Giant Tsunami"
         },
         "1x20": {
           "en": "To Industria Again"
-        },
-        "1x21": {
-          "en": "The Citizens Underground"
-        },
-        "1x22": {
-          "en": "Rescue"
         },
         "1x23": {
           "en": "Solar Tower"
@@ -582,11 +579,14 @@
         "1x24": {
           "en": "Gigant"
         },
-        "1x26": {
-          "en": "Finale"
+        "1x22": {
+          "en": "Rescue"
         },
         "1x25": {
           "en": "The End of Industria"
+        },
+        "1x26": {
+          "en": "Finale"
         }
       }
     }
