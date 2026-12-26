@@ -70,3 +70,18 @@ assert.equal(scope.episodeLabel(fileInfo,seriesEntry),"T2 · Episódio 7 — Tí
 assert.equal(scope.episodeLabel({...fileInfo,season:1},seriesEntry),"T1 · Episódio 7");
 filmEntry.episodes=oldEpisodeData;
 console.log("OK: títulos PT-PT, inglês, temporadas, ficheiros repetidos e títulos em falta.");
+
+const shows=evaluate("entries.filter(e=>e.approved?.length>1)");
+for(const show of shows){
+ const data=scope.filmFor(show);
+ if(!data.episodes)continue;
+ for(const name of show.approved){
+   const file=scope.episodeInfo({name});
+   const key=file.season+"x"+file.number;
+   const sourceTitle=data.episodes[key];
+   if(!sourceTitle)continue;
+   const label=scope.episodeLabel(file,show);
+   assert.ok(label.includes(" — "),show.id+" "+key);
+   if(/1994-pt-pt$/i.test(show.id) && key==="1x1")assert.match(label,/Lagarto/i);
+ }
+}
