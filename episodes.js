@@ -24,7 +24,7 @@ globalThis.episodeNames=(()=>{
    const prefix="Episódio "+file.number;
    const key=file.season+"x"+file.number;
    const record=filmFor(entry).episodes?.[key];
-   const name=clean(record?.pt)||archivePT(entry,file)||clean(record?.en);
+   const name=archivePT(entry,file)||clean(record?.pt)||clean(record?.en);
    return name?prefix+" — "+name:prefix;
  }
  return {info,clean,title};
