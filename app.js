@@ -86,10 +86,16 @@ function filter(){
   let q=norm(el("search").value),t=el("type").value,f=el("format").value,g=el("genre").value,d=el("decade").value,s=el("sort").value;let results=entries.filter(e=>(el("availability").value==="Todos"||availability(e))&&(!q||norm(e.title+" "+filmDescription(e)+" "+e.year+" "+e.lang+" "+(filmFor(e).name||"")).includes(q))&&(t==="Todos"||e.type===t)&&(f==="Todos"||e.format===f)&&(g==="Todos"||e.genre===g)&&(d==="Todos"||Math.floor(e.year/10)*10===+d));results.sort((a,b)=>s==="az"?a.title.localeCompare(b.title,"pt"):s==="za"?b.title.localeCompare(a.title,"pt"):s==="new"?b.year-a.year:s==="old"?a.year-b.year:s==="rating"?(Number(filmFor(b).imdbRating)||0)-(Number(filmFor(a).imdbRating)||0)||a.i-b.i:a.i-b.i);el("count").textContent=results.length+" "+(results.length===1?"resultado":"resultados");el("results").innerHTML=results.length?results.map(card).join(""):'<div class="empty">Nenhum título encontrado. Experimenta outros filtros.</div>';}
 Object.keys(filters).forEach(i=>el(i).addEventListener(i==="search"?"input":"change",filter));el("reset").onclick=()=>{el("search").value="";["type","format","genre","decade","availability"].forEach(i=>el(i).value="Todos");el("sort").value="recent";filter()};
 filter();
+restoreCatalog();
 const checking=el("checking");
 if(entries.some(e=>e.authorized && e.approved?.length && !metaCache.has(e.id))){
   checking.textContent="A confirmar vídeos disponíveis…";
-  checkAvailability(checking,filter);
+  checkAvailability(checking,()=>{
+    const focused=document.activeElement.closest("#results a");
+    filter();
+    if(focused) Array.from(el("results").querySelectorAll("a")).find(a=>a.hash===focused.hash)?.focus({preventScroll:true});
+    else if(!el("results").contains(document.activeElement) && document.activeElement===document.body) restoreCatalog();
+  });
 }
 }
 async function getMeta(e){if(!e.live)return null;if(metaCache.has(e.id))return metaCache.get(e.id);let controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);try{const r=await fetch(A+"/metadata/"+encodeURIComponent(e.id),{signal:controller.signal,credentials:"omit"});if(!r.ok)throw Error("HTTP "+r.status);const j=await r.json();if(!j.metadata?.identifier)throw Error("Registo inválido");const result={title:j.metadata.title,creator:j.metadata.creator,date:j.metadata.publicdate,license:j.metadata.licenseurl,sound:j.metadata.sound,playable:e.approved?publicVideos(j).filter(file=>e.approved.includes(file.name)):[],files:(j.files||[]).filter(f=>f.source==="original"&&/\.(mkv|mp4|avi|webm|mov|mpeg|mpg|ogv)$/i.test(f.name)).map(f=>({name:f.name,length:Number(f.length)||0,format:f.format,size:Number(f.size)||0})),thumbs:(j.files||[]).filter(f=>f.format==="Thumbnail"&&/\.jpg$/i.test(f.name)).slice(0,6).map(f=>f.name)};metaCache.set(e.id,result);return result}finally{clearTimeout(timeout)}}
@@ -98,7 +104,7 @@ function ratingRow(e){let f=filmFor(e),score=filmRating(e),t=[];if(score)t.push(
 function coverSource(e){const credit=posterCredit(e);return credit?'<a class="small cover-source" href="'+esc(credit.url)+'" target="_blank" rel="noopener noreferrer">Cartaz: '+esc(credit.name)+'</a>':''}
 function detail(e){selectedDetail=e;selectedSeason=1;currentTab=catalogTypes.isSeries(e.format)&&!e.authorized?"Episódios":"Informações";
  const f=filmFor(e);
- main.innerHTML='<div class="wrap"><a class="small" href="#catalogo">‹ Voltar ao catálogo</a><div class="details-top"><div id="detailCover">'+art(e,false)+coverSource(e)+'</div><div><span class="tag">'+esc(e.source)+'</span><span class="tag">'+esc(e.lang)+'</span><h1>'+esc(e.title)+'</h1><div class="small" id="detailLine">'+e.year+' · '+e.type+' · '+esc(e.genre)+' · '+e.format+(e.quality?' · '+e.quality:'')+(f.runtime?' · '+esc(f.runtime):'')+'</div><div id="filmRatings" class="rating-row">'+ratingRow(e)+'</div><p id="filmSynopsis">'+esc(filmDescription(e))+'</p><div class="actions">'+(e.authorized?'<button class="primary" data-play>▶ Ver agora</button>':e.live?archiveLink(e,"primary"):'<button class="primary" data-tabjump="Informações">Consultar ficha</button>')+'<button id="detailSave" class="secondary" data-save="'+esc(e.id)+'">'+(favorites.includes(e.id)?'♥ Guardado':'♡ Guardar')+'</button>'+(e.live?'<button class="secondary" data-tabjump="Fonte">Fonte e metadados</button>':'')+'</div>'+(!e.authorized&&e.live?'<p class="stream-status">Reprodução no site ainda indisponível para este título.</p>':'')+'</div></div>'+(e.authorized?'<div id="watch" class="box stream-panel"><h2>Ver no Portuganimado</h2><p class="small">Streaming direto através da API do Internet Archive.</p><div class="stream-placeholder"><button class="primary" data-play>▶ Começar a ver</button></div><p id="streamStatus" aria-live="polite" class="small">Escolhe um vídeo para começar.</p></div>':'')+'<div class="tabs" role="tablist">'+(catalogTypes.isSeries(e.format)&&!e.authorized?["Episódios"]:[]).concat(["Informações","Galeria","Extras","Fonte"]).map(t=>'<button role="tab" data-tab="'+t+'">'+t+'</button>').join("")+'</div><section id="detailContent" role="tabpanel"></section></div>';
+ main.innerHTML='<div class="wrap"><a class="small" href="'+esc(lastCatalog?.href===location.hash?lastCatalog.hash:"#catalogo")+'">‹ Voltar ao catálogo</a><div class="details-top"><div id="detailCover">'+art(e,false)+coverSource(e)+'</div><div><span class="tag">'+esc(e.source)+'</span><span class="tag">'+esc(e.lang)+'</span><h1>'+esc(e.title)+'</h1><div class="small" id="detailLine">'+e.year+' · '+e.type+' · '+esc(e.genre)+' · '+e.format+(e.quality?' · '+e.quality:'')+(f.runtime?' · '+esc(f.runtime):'')+'</div><div id="filmRatings" class="rating-row">'+ratingRow(e)+'</div><p id="filmSynopsis">'+esc(filmDescription(e))+'</p><div class="actions">'+(e.authorized?'<button class="primary" data-play>▶ Ver agora</button>':e.live?archiveLink(e,"primary"):'<button class="primary" data-tabjump="Informações">Consultar ficha</button>')+'<button id="detailSave" class="secondary" data-save="'+esc(e.id)+'">'+(favorites.includes(e.id)?'♥ Guardado':'♡ Guardar')+'</button>'+(e.live?'<button class="secondary" data-tabjump="Fonte">Fonte e metadados</button>':'')+'</div>'+(!e.authorized&&e.live?'<p class="stream-status">Reprodução no site ainda indisponível para este título.</p>':'')+'</div></div>'+(e.authorized?'<div id="watch" class="box stream-panel"><h2>Ver no Portuganimado</h2><p class="small">Streaming direto através da API do Internet Archive.</p><div class="stream-placeholder"><button class="primary" data-play>▶ Começar a ver</button></div><p id="streamStatus" aria-live="polite" class="small">Escolhe um vídeo para começar.</p></div>':'')+'<div class="tabs" role="tablist">'+(catalogTypes.isSeries(e.format)&&!e.authorized?["Episódios"]:[]).concat(["Informações","Galeria","Extras","Fonte"]).map(t=>'<button role="tab" data-tab="'+t+'">'+t+'</button>').join("")+'</div><section id="detailContent" role="tabpanel"></section></div>';
  mountEpisodes(e);
  syncOpenTitles();
  renderTab();let token=routeToken;refreshFilm(e).then(()=>{if(token!==routeToken||selectedDetail!==e)return;updateFilmDetails(e)});
@@ -173,6 +179,25 @@ function about(){
  </div>`;
 }
 window.addEventListener("pagehide",()=>document.getElementById("watch")?.savePosition?.());
+let lastCatalog;
+document.addEventListener("click",event=>{
+  const link=event.target.closest("#results a[href]");
+  if(link) lastCatalog={hash:location.hash,href:link.hash,top:window.scrollY};
+});
+function restoreCatalog(){
+  if(lastCatalog?.hash!==location.hash)return;
+  const target=lastCatalog;
+  requestAnimationFrame(()=>{
+    if(location.hash!==target.hash)return;
+    const link=Array.from(document.querySelectorAll("#results a")).find(a=>a.hash===target.href);
+    if(!link)return;
+    link.focus({preventScroll:true});
+    window.scrollTo({top:target.top,behavior:"instant"});
+    if(link.getBoundingClientRect().bottom<0 || link.getBoundingClientRect().top>innerHeight){
+      link.scrollIntoView({block:"center"});
+    }
+  });
+}
 function route(){
   document.getElementById("watch")?.savePosition?.();
 routeToken++;if(modal.open)modal.close();const raw=location.hash.slice(1)||"inicio",parts=raw.split("?"),path=parts[0],params=new URLSearchParams(parts[1]||"");document.querySelectorAll("nav a").forEach(a=>{let active=a.getAttribute("href")==="#"+(path.startsWith("titulo/")?"catalogo":path);a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});selectedDetail=null;
