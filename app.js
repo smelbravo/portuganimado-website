@@ -64,9 +64,34 @@ function resumeRail(){
   return links.length?'<section class="group"><h2>Continuar a ver</h2><div class="rail">'+links.join("")+'</div></section>':"";
 }
 function home(){return '<section class="hero"><div class="hero-inner"><div class="hero-copy"><div class="eyebrow">Animação e dobragens PT-PT</div><h1>As histórias que<br>nos fizeram crescer.</h1><p>Explora animação, anime e cinema em português de Portugal. Redescobre clássicos e acompanha o trabalho de preservação da comunidade.</p><div class="actions"><a class="primary" href="#catalogo">Explorar catálogo</a><a class="secondary" href="#integracao">Conhecer o arquivo</a></div></div></div></section><div class="wrap"><form class="quick-search" id="homeSearch" role="search"><label for="homeQuery">Pesquisar no catálogo</label><div><input id="homeQuery" type="search" placeholder="O que queres encontrar?" autocomplete="off"><button class="primary" type="submit">Pesquisar</button></div></form><div class="meta-strip"><span><b>'+entries.filter(e=>e.live).length+'</b> registos do Tuga Archive</span><span><b>PT-PT</b> dobragens portuguesas</span><span>Protótipo independente</span></div>'+resumeRail()+rail("Adicionados recentemente",entries.slice(0,8),"#novidades")+'<div class="heading"><h2>Explora por categoria</h2></div><div class="categories">'+[["Animação","Filmes e séries","✦"],["Anime","Animação japonesa","メ"],["Live-action","Filmes e séries","▣"],["Todos","Toda a biblioteca","▤"]].map(([t,d,i])=>'<a class="category" href="#catalogo?tipo='+encodeURIComponent(t)+'"><strong>'+t+'</strong><span class="small">'+d+'</span><span class="cat-icon" aria-hidden="true">'+i+'</span></a>').join("")+'</div>'+rail("Anime e séries de outras gerações",entries.filter(e=>catalogTypes.isSeries(e.format)||e.type==="Anime"),"#catalogo?tipo=Anime")+rail("Filmes de animação",entries.filter(e=>e.type==="Animação"&&e.format==="Filme"),"#catalogo?tipo=Animação")+'<section class="box"><h2>Preservar também é participar.</h2><p>Ajuda a identificar dobragens, indicar títulos em falta e acompanhar os projetos da comunidade.</p><div class="actions"><a class="primary" href="#pedidos">Fazer um pedido</a><a class="secondary" href="#projetos">Ver projetos</a></div></section></div>'}
-function catalog(params){let type=params.get("tipo")||"Todos"; main.innerHTML='<div class="wrap">'+pageHead("Catálogo","Pesquisa por título, tipo de produção, formato, género ou década.")+'<div class="filters"><label>Pesquisar<input id="search" type="search" placeholder="Filme, série, anime…" autocomplete="off"></label><label>Tipo<select id="type">'+["Todos",...catalogTypes.categories].map(t=>'<option '+(type===t?'selected':'')+'>'+t+'</option>').join("")+'</select></label><label>Formato<select id="format"><option>Todos</option>'+Object.values(catalogTypes.formats).map(label=>'<option>'+esc(label)+'</option>').join("")+'</select></label><label>Género<select id="genre"><option>Todos</option>'+[...new Set(entries.map(x=>x.genre))].sort().map(g=>'<option>'+esc(g)+'</option>').join("")+'</select></label><label>Década<select id="decade"><option>Todos</option>'+[...new Set(entries.map(x=>Math.floor(x.year/10)*10))].sort((a,b)=>b-a).map(d=>'<option>'+d+'</option>').join("")+'</select></label><label>Disponibilidade<select id="availability"><option>Todos</option><option value="ver">Disponível para ver</option></select></label><label>Ordenar<select id="sort"><option value="recent">Mais recentes</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="new">Ano recente</option><option value="old">Ano antigo</option><option value="rating">Melhor classificação IMDb</option></select></label><button class="secondary" id="reset">Limpar</button></div><div id="checking" class="small" role="status"></div><p class="small" id="count" aria-live="polite"></p><div class="grid" id="results"></div><p class="notice">Os registos Tuga Archive são metadados consultáveis; os títulos do site original são referências demonstrativas. A reprodução não está autorizada por defeito.</p></div>';
+function catalog(params){let type=params.get("tipo")||"Todos"; main.innerHTML='<div class="wrap">'+pageHead("Catálogo","Pesquisa por título, tipo de produção, formato, género ou década.")+'<div class="filters"><label>Pesquisar<input id="search" type="search" placeholder="Filme, série, anime…" autocomplete="off"></label><label>Tipo<select id="type">'+["Todos",...catalogTypes.categories].map(t=>'<option '+(type===t?'selected':'')+'>'+t+'</option>').join("")+'</select></label><label>Formato<select id="format"><option>Todos</option>'+Object.values(catalogTypes.formats).map(label=>'<option>'+esc(label)+'</option>').join("")+'</select></label><label>Género<select id="genre"><option>Todos</option>'+[...new Set(entries.map(x=>x.genre))].sort().map(g=>'<option>'+esc(g)+'</option>').join("")+'</select></label><label>Década<select id="decade"><option>Todos</option>'+[...new Set(entries.map(x=>Math.floor(x.year/10)*10))].sort((a,b)=>b-a).map(d=>'<option>'+d+'</option>').join("")+'</select></label><label>Voz portuguesa<input id="voice" type="search" placeholder="Nome do dobrador"></label><label>Disponibilidade<select id="availability"><option>Todos</option><option value="ver">Disponível para ver</option></select></label><label>Ordenar<select id="sort"><option value="recent">Mais recentes</option><option value="az">A–Z</option><option value="za">Z–A</option><option value="new">Ano recente</option><option value="old">Ano antigo</option><option value="rating">Melhor classificação IMDb</option></select></label><button class="secondary" id="reset">Limpar</button></div><div id="creditsStatus" class="small" role="status"></div><div id="checking" class="small" role="status"></div><p class="small" id="count" aria-live="polite"></p><div class="grid" id="results"></div><p class="notice">Os registos Tuga Archive são metadados consultáveis; os títulos do site original são referências demonstrativas. A reprodução não está autorizada por defeito.</p></div>';
 const el=id=>document.getElementById(id);el("search").value=params.get("q")||"";
-const filters = {search:"q", type:"tipo", format:"formato", genre:"genero", decade:"decada", sort:"ordem", availability:"disponivel"};
+const voices = new Map();
+const creditStatus = el("creditsStatus");
+el("voice").value=params.get("voz")||"";
+let requested=false;
+function searchVoices(){
+  if(requested)return;
+  requested=true;
+  const queue=entries.filter(dubPage);
+  let failed=false;
+  async function load(){
+    while(creditStatus.isConnected && queue.length){
+      const entry=queue.shift();
+      try{
+        const rows=await dubbingCredits(dubPage(entry));
+        voices.set(entry.id,rows.filter(([label])=>label.startsWith("Voz")).map(([,name])=>name));
+      }catch{ failed=true; }
+    }
+  }
+  creditStatus.textContent="A consultar créditos de dobragem…";
+  Promise.all([load(),load(),load()]).then(()=>{
+    if(!creditStatus.isConnected)return;
+    creditStatus.textContent=failed?"Algumas fichas de dobragem ficaram indisponíveis.":"Pesquisa limitada às vozes identificadas na Wiki Dobragens Portuguesas.";
+    filter();
+  });
+}
+const filters = {voice:"voz",search:"q", type:"tipo", format:"formato", genre:"genero", decade:"decada", sort:"ordem", availability:"disponivel"};
 for(const [id,key] of Object.entries(filters)){
   const control = el(id);
   const value = params.get(key);
@@ -78,13 +103,16 @@ function filter(){
   const query = new URLSearchParams();
   for(const [id,key] of Object.entries(filters)){
     const value = el(id).value;
-    const fallback = id==="search" ? "" : id==="sort" ? "recent" : "Todos";
+    const fallback = id==="search" || id==="voice" ? "" : id==="sort" ? "recent" : "Todos";
     if(value!==fallback) query.set(key,value);
   }
   const hash = "#catalogo" + (query.size ? "?" + query : "");
   if(location.hash!==hash) history.replaceState(history.state,"",hash);
-  let q=norm(el("search").value),t=el("type").value,f=el("format").value,g=el("genre").value,d=el("decade").value,s=el("sort").value;let results=entries.filter(e=>(el("availability").value==="Todos"||availability(e))&&(!q||norm(e.title+" "+filmDescription(e)+" "+e.year+" "+e.lang+" "+(filmFor(e).name||"")).includes(q))&&(t==="Todos"||e.type===t)&&(f==="Todos"||e.format===f)&&(g==="Todos"||e.genre===g)&&(d==="Todos"||Math.floor(e.year/10)*10===+d));results.sort((a,b)=>s==="az"?a.title.localeCompare(b.title,"pt"):s==="za"?b.title.localeCompare(a.title,"pt"):s==="new"?b.year-a.year:s==="old"?a.year-b.year:s==="rating"?(Number(filmFor(b).imdbRating)||0)-(Number(filmFor(a).imdbRating)||0)||a.i-b.i:a.i-b.i);el("count").textContent=results.length+" "+(results.length===1?"resultado":"resultados");el("results").innerHTML=results.length?results.map(card).join(""):'<div class="empty">Nenhum título encontrado. Experimenta outros filtros.</div>';}
-Object.keys(filters).forEach(i=>el(i).addEventListener(i==="search"?"input":"change",filter));el("reset").onclick=()=>{el("search").value="";["type","format","genre","decade","availability"].forEach(i=>el(i).value="Todos");el("sort").value="recent";filter()};
+  const actor=norm(el("voice").value.trim());
+  creditStatus.hidden=!actor;
+  if(actor)searchVoices();
+  let q=norm(el("search").value),t=el("type").value,f=el("format").value,g=el("genre").value,d=el("decade").value,s=el("sort").value;let results=entries.filter(e=>(!actor||voices.get(e.id)?.some(name=>norm(name).includes(actor)))&&(el("availability").value==="Todos"||availability(e))&&(!q||norm(e.title+" "+filmDescription(e)+" "+e.year+" "+e.lang+" "+(filmFor(e).name||"")).includes(q))&&(t==="Todos"||e.type===t)&&(f==="Todos"||e.format===f)&&(g==="Todos"||e.genre===g)&&(d==="Todos"||Math.floor(e.year/10)*10===+d));results.sort((a,b)=>s==="az"?a.title.localeCompare(b.title,"pt"):s==="za"?b.title.localeCompare(a.title,"pt"):s==="new"?b.year-a.year:s==="old"?a.year-b.year:s==="rating"?(Number(filmFor(b).imdbRating)||0)-(Number(filmFor(a).imdbRating)||0)||a.i-b.i:a.i-b.i);el("count").textContent=results.length+" "+(results.length===1?"resultado":"resultados");el("results").innerHTML=results.length?results.map(card).join(""):'<div class="empty">Nenhum título encontrado. Experimenta outros filtros.</div>';}
+Object.keys(filters).forEach(i=>el(i).addEventListener(i==="search"||i==="voice"?"input":"change",filter));el("reset").onclick=()=>{el("voice").value="";el("search").value="";["type","format","genre","decade","availability"].forEach(i=>el(i).value="Todos");el("sort").value="recent";filter()};
 filter();
 restoreCatalog();
 const checking=el("checking");
