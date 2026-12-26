@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {changes} from "./publish.mjs";
 
 const scope=vm.createContext({window:{},structuredClone});
-for(const name of ["movie-data","ratings-base","episodes","ratings","posters","metadata","entries","catalog","archive","dubbing","sources"]){
+for(const name of ["movie-data","ratings-base","episodes","ratings","posters","metadata","entries","catalog","classification","archive","dubbing","sources"]){
   vm.runInContext(readFileSync(new URL("../"+name+".js",import.meta.url),"utf8"),scope);
 }
 const evaluate=source=>vm.runInContext(source,scope);
@@ -138,3 +138,41 @@ for(const item of records){
  assert.deepEqual({...saved},{...item.episodeTitles});
 }
 console.log("OK: releitura das edições guardadas e apresentação sem numeração duplicada.");
+
+const caseStudy=evaluate('entries.find(e=>e.id==="tintin-o-caso-girassol-pt-pt")');
+assert.equal(caseStudy.format,"Filme");
+assert.equal(caseStudy.type,"Animação");
+assert.equal(caseStudy.authorized,true);
+assert.equal(caseStudy.approved.length,1);
+const kinds=scope.catalogTypes;
+const original={id:"teste-auto",film:{type:"series",genres:["Animation"],country:"Japan"},files:["S01E01.mp4"],episodeTitles:{"1x1":"A partida"}};
+const automatic=kinds.classify(original,null,null);
+assert.deepEqual({...automatic},original);
+assert.equal(kinds.automatic(original.film).category,"Anime");
+assert.equal(kinds.automatic({type:"movie",genres:["Animation"]}).category,"Animação");
+assert.equal(kinds.automatic({type:"series",genres:["Drama"]}).format,"Série");
+assert.equal(kinds.automatic({type:"movie",genres:["Drama"]}).category,"Live-action");
+assert.equal(kinds.provider("mini"),"series");
+assert.equal(kinds.provider("movie"),"movie");
+assert.throws(()=>kinds.classify(original,"inexistente",null));
+assert.throws(()=>kinds.classify(original,null,"<img>"));
+const classifyInCatalog=(fmt,category)=>{
+ scope.classificationTest=kinds.classify(original,fmt,category);
+ evaluate("installArchive(classificationTest)");
+ return evaluate("entries.find(e=>e.id===classificationTest.id)");
+};
+assert.equal(classifyInCatalog("Filme",null).format,"Filme");
+assert.equal(classifyInCatalog("Filme",null).type,"Anime");
+assert.equal(classifyInCatalog(null,"Animação").format,"Série");
+assert.equal(classifyInCatalog(null,"Animação").type,"Animação");
+const restored=classifyInCatalog(null,null);
+assert.equal(restored.format,"Série");
+assert.equal(restored.type,"Anime");
+assert.deepEqual([...restored.approved],original.files);
+assert.equal(restored.episodeTitles["1x1"],"A partida");
+console.log("OK: formato e produção independentes, reposição da API, Tintin e preservação dos episódios.");
+
+const independentlySaved=kinds.classify(original,"Filme",null);
+assert.deepEqual(changes([original],[independentlySaved])[0].classification,["Formato: Automático → Filme"]);
+assert.deepEqual(changes([independentlySaved],[original])[0].classification,["Formato: Filme → Automático"]);
+assert.deepEqual(kinds.classify(independentlySaved,null,null).episodeTitles,original.episodeTitles);

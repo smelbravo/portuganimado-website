@@ -31,7 +31,10 @@ export function changes(before,after){
       const keys=new Set([...Object.keys(previous?.episodeTitles||{}),...Object.keys(item.episodeTitles||{})]);
       const titles=[...keys].filter(key=>previous?.episodeTitles?.[key]!==item.episodeTitles?.[key]).length;
       const titlesOnly=titles>0 && JSON.stringify({...previous,episodeTitles:null})===JSON.stringify({...item,episodeTitles:null});
-      result.push({id:item.id,title:item.title||item.id,action:titlesOnly?"Títulos":previous?"Editar":"Adicionar",
+      const classification=[["format","Formato"],["category","Tipo"]]
+        .filter(([key])=>previous?.[key]!==item[key])
+        .map(([key,label])=>label+": "+(previous?.[key]||"Automático")+" → "+(item[key]||"Automático"));
+      result.push({id:item.id,title:item.title||item.id,classification,action:titlesOnly?"Títulos":previous?"Editar":"Adicionar",
         videos:item.files.length,was:previous?.files.length||0,titles});
     }
     old.delete(item.id);

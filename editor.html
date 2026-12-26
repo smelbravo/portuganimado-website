@@ -1,7 +1,7 @@
 <!doctype html>
 <html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gerir catálogo · Portuganimado</title>
-<link rel="stylesheet" href="style.css?v=titulos2">
+<link rel="stylesheet" href="style.css?v=format1">
 <main class="wrap studio">
 <a href="./">‹ Voltar ao site</a>
 <div class="studio-head"><h1>Gerir catálogo</h1><a href="#saved" class="secondary">Editar fichas</a></div>
@@ -17,7 +17,7 @@
 <form class="box req-form" id="lookup">
 <label>Nome do filme ou série<input required id="titleInput" maxlength="160" placeholder="Título em português"></label>
 <label>Link do Internet Archive<input required type="url" id="linkInput" placeholder="https://archive.org/details/…"></label>
-<label>Formato<select id="kind"><option value="movie">Filme</option><option value="series">Série</option></select></label>
+<div class="kind-fields"><label>Formato<select id="kind"></select></label><label>Tipo de produção<select id="category"></select></label></div><p class="small" id="automaticKind">Automático usa os dados da API e da ficha de origem. Escolhe só o que queres corrigir.</p>
 <button class="primary">Gerar ficha</button>
 </form>
 <p role="status" id="message"></p>
@@ -35,6 +35,18 @@
 <p>Após guardares, usa «Rever alterações» no topo para publicar.</p>
 <h2>Editar fichas existentes</h2><input id="filterSaved" type="search" aria-label="Filtrar fichas" placeholder="Pesquisar por título"><div id="saved"></div>
 </main>
+<dialog class="studio box kind-dialog" id="classificationDialog" aria-labelledby="classificationHeading">
+ <div class="studio-head"><h2 id="classificationHeading">Formato e tipo</h2><button class="secondary" id="closeKind">Fechar</button></div>
+ <h3 id="kindTitle"></h3>
+ <div class="kind-fields">
+   <label>Formato<select id="quickKind"></select></label>
+   <label>Tipo de produção<select id="quickCategory"></select></label>
+ </div>
+ <p class="small" id="kindSummary"></p>
+ <p class="small">Só os campos que escolheres ficam fixos. Ao repor «Automático», a ficha volta a seguir as fontes disponíveis.</p>
+ <p role="status" id="kindStatus"></p>
+ <button class="primary" id="saveKind">Guardar classificação</button>
+</dialog>
 <dialog class="studio episode-editor" id="episodeEditor" aria-labelledby="episodesHeading">
  <div class="episode-head">
    <div><p class="small" id="episodesSeries"></p><h2 id="episodesHeading">Títulos dos episódios</h2></div>
@@ -57,4 +69,4 @@
  </div>
 </dialog>
 <script src="movie-data.js?v=pt3"></script><script src="posters.js?v=pt3"></script><script src="metadata.js?v=pt3"></script>
-<script src="entries.js?v=pt3"></script><script src="catalog.js?v=publicacao1"></script><script src="ratings-base.js?v=ep2"></script><script src="episodes.js?v=publicacao1"></script><script src="ratings.js?v=ep2"></script><script src="archive.js?v=publicacao1"></script><script src="episode-editor.js?v=titulos2"></script><script src="editor.js?v=titulos2"></script></html>
+<script src="entries.js?v=format1"></script><script src="catalog.js?v=format1"></script><script src="ratings-base.js?v=ep2"></script><script src="episodes.js?v=publicacao1"></script><script src="ratings.js?v=ep2"></script><script src="classification.js?v=format1"></script><script src="archive.js?v=format1"></script><script src="episode-editor.js?v=format1"></script><script src="classification-editor.js?v=format1"></script><script src="editor.js?v=format1"></script></html>

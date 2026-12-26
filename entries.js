@@ -9,7 +9,7 @@ const entries=[
 ["rango-2011-pt-pt-720p","Rango",2011,"Animação","Filme","Aventura","Um camaleão assume um papel inesperado no Oeste.","720p",0,"#a08051"],
 ["dartacao-e-os-tres-moscaoteiros-2021-pt-pt","Dartacão e os Três Moscãoteiros",2021,"Animação","Filme","Aventura","Uma nova aventura de espadachins e amizade.","",0,"#943756"],
 ["tintin-e-o-templo-do-sol-1969-pt-pt","Tintin e o Templo do Sol",1969,"Animação","Filme","Aventura","Tintin embarca numa expedição cheia de mistérios.","",0,"#ba8b33"],
-["tintin-o-caso-girassol-pt-pt","Tintin — O Caso Girassol",1991,"Animação","Série","Mistério","Uma investigação leva Tintin e os seus amigos a novas aventuras.","",1,"#3e6775"],
+["tintin-o-caso-girassol-pt-pt","Tintin — O Caso Girassol",1991,"Animação","Filme","Mistério","Uma investigação leva Tintin e os seus amigos a novas aventuras.","",0,"#3e6775"],
 ["Homem-Aranha-1994-pt-pt","Homem-Aranha",1994,"Animação","Série","Ação","Peter Parker vive aventuras como o herói de Nova Iorque.","",5,"#a33548"],
 ].map(([id,title,year,type,format,genre,desc,quality,seasons,tone],i)=>({id,title,year,type,format,genre,desc,quality,seasons,tone,i,source:"Tuga Archive",lang:"PT-PT",live:true}));
 entries.push(...[

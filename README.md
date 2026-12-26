@@ -88,3 +88,11 @@ Cartazes de Medabots e Campeões: Oliver e Benji — Desafio Europeu consultados
 5. Usa **Guardar títulos**, **Rever alterações** e **Publicar no GitHub e Pages**. Para novas fichas, seleciona os vídeos, abre **Títulos dos episódios**, usa **Aplicar à ficha** e guarda a ficha normalmente.
 
 Os nomes personalizados ficam em `catalog.js` no campo `episodeTitles`, com chaves como `1x2` para T1E2. Duas versões do mesmo episódio partilham o nome. O leitor acrescenta o prefixo «Episódio N — ». Em ficheiros sem temporada e número reconhecíveis, o editor não inventa uma associação.
+
+### Formato e tipo de produção
+
+Em **Editar fichas existentes**, carrega no botão com o formato e o tipo por baixo do título. Em **Formato** podes escolher Filme, Série, Minissérie, Curta, Especial, OVA. Em **Tipo de produção**, tens Animação, Anime, Live-action, Misto, Documentário, Outro. Também tens estes campos ao gerar uma ficha nova.
+
+Cada campo começa em **Automático**. Para novas fichas, a pesquisa procura filmes e séries no Cinemeta. Confirma a correspondência para usar o formato e os géneros da API. Nas edições que já constavam do catálogo, a classificação de origem ajuda a distinguir a edição portuguesa de uma série completa. Por exemplo, a edição de Tintin — O Caso Girassol aparece como filme de animação e conserva os créditos da série.
+
+Se corrigires apenas um campo, o outro continua automático. Para retirar uma correção, volta a escolher **Automático**. O atalho guarda só a classificação e conserva direitos, vídeos, metadados e traduções. Em seguida usa **Rever alterações** e **Publicar no GitHub e Pages**.

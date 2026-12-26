@@ -4,6 +4,8 @@ const lookup=field("lookup");
 const preview=field("preview");
 const matches=field("matches");
 let draft,results,version=0;
+setupClassification("kind","category");
+setupClassification("quickKind","quickCategory");
 
 function resetPreview(){
  version++;
@@ -11,7 +13,13 @@ function resetPreview(){
  message.textContent="";
  field("rights").checked=false;
 }
-lookup.oninput=resetPreview;
+lookup.oninput=event=>{
+ if(event.target===field("kind") || event.target===field("category")){
+   if(!preview.hidden)previewClassification(results[matches.value]);
+   return;
+ }
+ resetPreview();
+};
 window.archiveCatalog.forEach(installArchive);
 useSnapshot(window.publicFilmRatings);
 entries.filter(e=>e.live).forEach(addEditButton);
@@ -24,7 +32,7 @@ function addEditButton(item){
    const item=entries.find(e=>e.id===edit.dataset.id);
    field("titleInput").value=item.title;
    field("linkInput").value="https://archive.org/details/"+item.id;
-   field("kind").value=item.format==="Série"?"series":"movie";
+   selectClassification(window.archiveCatalog.find(r=>r.id===item.id),"kind","category");
    lookup.scrollIntoView();
    lookup.requestSubmit();
  };
@@ -32,6 +40,7 @@ function addEditButton(item){
  group.className="saved-record";
  group.dataset.id=item.id;
  group.append(edit);
+ updateKindShortcut(group,item);
  field("saved").append(group);
  updateEpisodeShortcut(group,item);
 }
@@ -39,6 +48,7 @@ function addEditButton(item){
 function showMatch(){
  const film=results[matches.value] && applyRatings({...results[matches.value]});
  field("summary").textContent=film ? [film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",film.tmdbRating?"TMDB "+film.tmdbRating+"/10":"",film.rtRating?"Rotten Tomatoes "+film.rtRating:"",film.metaRating?"Metacritic "+film.metaRating:"",film.overviewPT].filter(Boolean).join(" · ") : draft.description;
+ previewClassification(film);
  field("description").value=draft.description;
  field("year").value=String(film?.releaseInfo||"").match(/^\d{4}/)?.[0]||"—";
  const image=field("poster");
@@ -68,29 +78,35 @@ lookup.onsubmit=async event=>{
    const id=archiveId(field("linkInput").value.trim());
    const title=field("titleInput").value.trim();
    if(!title) throw Error("Indica o título.");
-   const type=field("kind").value;
+   const kind=field("kind").value;
    const previous=window.archiveCatalog.find(item=>item.id===id)||null;
    const base=entries.find(e=>e.id===id);
    const current=base && filmFor(base);
-   const search="https://v3-cinemeta.strem.io/catalog/"+type+"/top/search="+encodeURIComponent(title)+".json";
+   const types=kind?[catalogTypes.provider(kind)]:["movie","series"];
+   const search=type=>requestJSON("https://v3-cinemeta.strem.io/catalog/"+type+"/top/search="+encodeURIComponent(title)+".json")
+     .then(data=>(data?.metas||[]).map(m=>({...m,type}))).catch(()=>[]);
    const [item,data]=await Promise.all([
      requestJSON("https://archive.org/metadata/"+id),
-     requestJSON(search).catch(()=>null)
+     Promise.all(types.map(search))
    ]);
    if(token!==version)return;
    if(item.metadata?.identifier!==id) throw Error("Registo do Archive não encontrado.");
    draft={id,title,previous,description:String(item.metadata.description||"").replace(/<[^>]*>/g," ").trim().slice(0,2000)};
-   results=(data?.metas||[]).filter(m=>/^tt\d+$/.test(m.imdb_id||m.id)).map(m=>({
-     type,imdb:m.imdb_id||m.id,name:m.name,releaseInfo:m.releaseInfo,
+   results=data.flat().filter(m=>/^tt\d+$/.test(m.imdb_id||m.id)).map(m=>({
+     type:m.type,imdb:m.imdb_id||m.id,name:m.name,releaseInfo:m.releaseInfo,
      overviewPT:undefined,imdbRating:Number(m.imdbRating)>0 && Number(m.imdbRating)<=10?String(m.imdbRating):"",
      poster:/^https:\/\/images\.metahub\.space\//.test(m.poster)?m.poster:"",
+     country:typeof m.country==="string"?m.country:"",
      genres:Array.isArray(m.genres)?m.genres.map(String):[]
    }));
-   if(current?.imdb && current.type===type) results.unshift(current);
+   if(current?.imdb && (!kind || current.type===catalogTypes.provider(kind))){
+     results=results.filter(item=>item.imdb!==current.imdb || item.type!==current.type);
+     results.unshift(current);
+   }
    matches.replaceChildren(new Option("Usar apenas dados do Archive",""));
-   results.forEach((film,i)=>matches.add(new Option([film.name,film.releaseInfo,film.imdb].filter(Boolean).join(" · "),i)));
+   results.forEach((film,i)=>matches.add(new Option([film.name,film.type==="series"?"Série":"Filme",film.releaseInfo,film.imdb].filter(Boolean).join(" · "),i)));
    const exact=results.filter(f=>f.name?.toLowerCase()===title.toLowerCase());
-   if(current?.imdb && current.type===type) matches.value="0";
+   if(current?.imdb && (!kind || current.type===catalogTypes.provider(kind))) matches.value="0";
    else if(exact.length===1) matches.value=String(results.indexOf(exact[0]));
    const videos=publicVideos(item);
    field("license").textContent="Licença indicada pelo Archive · "+(item.metadata.licenseurl||"por confirmar");
@@ -117,7 +133,7 @@ lookup.onsubmit=async event=>{
 
 field("save").onclick=async()=>{
  const button=field("save");
- const film=results[matches.value]||{type:field("kind").value};
+ const film=results[matches.value]||{type:catalogTypes.provider(field("kind").value)};
  if(!field("rights").checked && draft.previous?.files.length && document.querySelector("#videos input:checked")){message.textContent="Confirma a autorização para manter a reprodução ou desmarca os vídeos.";return}
  const files=field("rights").checked?Array.from(document.querySelectorAll("#videos input:checked"),input=>input.value):[];
  const allTitles=draft.episodeTitles??draft.previous?.episodeTitles??{};
@@ -130,11 +146,11 @@ field("save").onclick=async()=>{
  button.disabled=true;
  try{
    const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({...draft,film,files,year,episodeTitles})});
+     body:JSON.stringify({...draft,film,files,year,episodeTitles,...classificationValues("kind","category")})});
    if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor.");
    if(!response.ok)throw Error("Abre o editor local através de npm start.");
    const record=await response.json();
-   if(draft.previous)delete draft.previous.episodeTitles;
+   if(draft.previous)for(const key of ["episodeTitles","format","category"])delete draft.previous[key];
    if(draft.previous) Object.assign(draft.previous,record);
    else window.archiveCatalog.push(record);
    installArchive(record);
@@ -143,6 +159,7 @@ field("save").onclick=async()=>{
    if(savedButton){
      savedButton.querySelector("button").textContent="Editar · "+record.title;
      updateEpisodeShortcut(savedButton,entries.find(e=>e.id===record.id));
+     updateKindShortcut(savedButton,entries.find(e=>e.id===record.id));
    }
    else addEditButton(entries.find(e=>e.id===record.id));
    message.textContent=files.length?"Ficha guardada com reprodução. ":"Ficha guardada sem reprodução. ";
@@ -166,7 +183,7 @@ field("save").disabled=!localEditor;
 field("filterSaved").oninput=event=>{
  const query=event.target.value.toLocaleLowerCase("pt-PT");
  for(const button of field("saved").children){
-   button.hidden=!button.textContent.toLocaleLowerCase("pt-PT").includes(query);
+   button.hidden=!button.textContent.trim().toLocaleLowerCase("pt-PT").includes(query);
  }
 };
 
@@ -191,6 +208,7 @@ async function syncCatalog(action){
      for(const item of data.items){
        const row=document.createElement("li");
        row.textContent=item.action+" · "+item.title+(item.action==="Títulos"?"":" · "+item.was+" → "+item.videos+" vídeos")+(item.titles?" · "+item.titles+(item.titles===1?" título alterado":" títulos alterados"):"");
+       if(item.classification?.length)row.textContent+=" · "+item.classification.join(" · ");
        field("changes").append(row);
      }
      publishButton.hidden=!data.items.length && !data.pending;

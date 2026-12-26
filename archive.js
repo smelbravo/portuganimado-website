@@ -14,21 +14,25 @@ function publicVideos(item) {
    /\.(mp4|webm|ogv)$/i.test(file.name) && !file.name.split("/").some(part => !part || part==="." || part===".."));
 }
 
+// Conservar os dados de origem para poder retirar uma escolha manual na mesma sessão.
+const archiveDefaults=new Map(entries.map(e=>[e.id,e]));
 function installArchive(record) {
  const {id,title,film,files} = record;
  const episodeTitles=record.episodeTitles||{};
- const series = film?.type === "series";
- const entry = {id,title,year:record.year,type:record.category||"Live-action",format:series?"Série":"Filme",
+ const base=archiveDefaults.get(id);
+ const automatic=catalogTypes.automatic(film||filmData[id],base);
+ const classification={format:record.format||automatic.format,type:record.category||automatic.category};
+ const entry = {id,title,year:record.year,...classification,
    genre:film?.genres?.[0] || "Outro",desc:record.description,quality:"",seasons:1,
    tone:"#5f566c",source:"Internet Archive",lang:record.language||"Idioma por confirmar",live:true,
    authorized:files.length>0,approved:files,episodeTitles,i:-1};
  const index = entries.findIndex(item => item.id===id);
  if(index<0) entries.unshift(entry);
  else if(!film) {
-   entries[index]={...entries[index],authorized:files.length>0,approved:files,episodeTitles};
+   entries[index]={...entries[index],...classification,authorized:files.length>0,approved:files,episodeTitles};
    return;
  }
- else entries[index]={...entries[index],title,year:record.year,desc:record.description,format:entry.format,authorized:entry.authorized,approved:files,episodeTitles};
+ else entries[index]={...entries[index],title,year:record.year,desc:record.description,...classification,authorized:entry.authorized,approved:files,episodeTitles};
  filmData[id]={...film,overviewPT:record.description};
 }
 
@@ -51,9 +55,9 @@ function mountEpisodes(entry) {
  const grid=document.createElement("section");
  grid.className="episodes-ui";
  host.querySelector("h2").textContent=entry.title;
- host.querySelector("p").textContent="Internet Archive · "+entry.lang+(entry.format==="Série"?" · "+listCount(entry.approved):"");
+ host.querySelector("p").textContent="Internet Archive · "+entry.lang+(catalogTypes.isSeries(entry.format)?" · "+listCount(entry.approved):"");
  host.querySelector(".stream-placeholder").after(grid);
- if(entry.format==="Série"){
+ if(catalogTypes.isSeries(entry.format)){
    const credit=document.createElement("p");
    credit.className="small episode-sources";
    credit.innerHTML='Títulos dos episódios: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVmaze</a> · <a href="https://archive.org/details/'+encodeURIComponent(entry.id)+'" target="_blank" rel="noopener noreferrer">Internet Archive</a>';
@@ -95,7 +99,7 @@ function mountEpisodes(entry) {
  function draw(){
    prev.disabled=index===0;
    next.disabled=index===list.length-1;
-   grid.hidden=list.length===1 && entry.format!=="Série";
+   grid.hidden=list.length===1 && !catalogTypes.isSeries(entry.format);
    seasons.replaceChildren();
    titleNodes.clear();
    cards.replaceChildren();
@@ -163,7 +167,7 @@ function mountEpisodes(entry) {
        video.controls=true;
        video.playsInline=true;
        video.onended=()=>{
-         if(entry.format==="Série")mark(list[index].name,true);
+         if(catalogTypes.isSeries(entry.format))mark(list[index].name,true);
          if(auto.checked && index+1<list.length)start(index+1);
          else {draw();status.textContent="Reprodução terminada."}
        };

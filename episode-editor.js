@@ -8,7 +8,7 @@ function titlesForFiles(titles,files){
 function updateEpisodeShortcut(group,item){
  group.querySelector(".edit-episodes")?.remove();
  const record=window.archiveCatalog.find(x=>x.id===item.id);
- if(!record || item.format!=="Série")return;
+ if(!record || !catalogTypes.isSeries(item.format))return;
  const count=episodeNames.numbered(record.files).size;
  if(!count)return;
  const edit=document.createElement("button");
@@ -23,7 +23,7 @@ function selectedVideos(){
  return Array.from(document.querySelectorAll("#videos input:checked"),input=>input.value);
 }
 function updateDraftTitles(){
- field("editDraftTitles").hidden=field("kind").value!=="series" || !episodeNames.numbered(selectedVideos()).size;
+ if(draft && results)previewClassification(results[matches.value]);
 }
 
 function openEpisodeEditor(record,film,inDraft=false){
