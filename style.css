@@ -86,3 +86,48 @@ footer .brand-logo{width:36px;height:36px;border-radius:9px}
 .episode-grid .seen-toggle[aria-pressed=true]{color:#24123c;background:#ceb4ff}
 .seen-toggle svg{pointer-events:none}
 #watch .episode-grid{overscroll-behavior:contain}
+
+/* Sobre o Portuganimado */
+.about-page{max-width:1220px}
+.about-intro{display:grid;grid-template-columns:1.55fr 1fr;align-items:center;gap:32px;padding:clamp(24px,4vw,60px);border:1px solid var(--line);border-radius:26px;background:radial-gradient(ellipse at 82% 55%,#874eeb38,transparent 48%),var(--panel);overflow:hidden}
+.about-label{font-size:.82em;letter-spacing:.11em;font-weight:700;text-transform:uppercase;color:var(--purple)}
+.about-intro h1{font:800 clamp(2.15rem,4.7vw,4.4rem)/1.07 Outfit,sans-serif;letter-spacing:-.04em;margin:12px 0 20px}
+.about-intro h1 span{display:block;color:var(--purple)}
+.about-page p{line-height:1.7;max-width:70ch;margin:0 0 18px}
+.about-page .actions a{display:inline-flex;gap:10px;justify-content:center;align-items:center}
+.about-emblem{display:grid;place-items:center;isolation:isolate;position:relative}
+.about-emblem img{width:53%;max-width:186px;height:auto;aspect-ratio:1;border-radius:26%;box-shadow:0 14px 44px var(--shadow)}
+.about-emblem:before,.about-emblem:after{content:"";position:absolute;width:74%;aspect-ratio:1;border:1px solid #aa83fc50;border-radius:50%;z-index:-1}
+.about-emblem:after{width:94%;border-color:#ad86ff24}
+.about-page h2{font:700 clamp(1.45rem,2.4vw,2rem)/1.2 Outfit,sans-serif;margin:32px 0 15px}
+.about-social{display:flex;align-items:center;justify-content:space-between;gap:18px;flex-wrap:wrap;border-bottom:1px solid var(--line);padding:24px 0}
+.about-social h2{margin:0}
+.about-credits{scroll-margin-top:155px}
+.about-grid{display:grid;grid-template-columns:1fr 1.3fr;gap:18px}
+.about-grid .box{margin:0}
+.about-grid h3{margin:0 0 12px;color:var(--purple);font-size:1.35em}
+.about-grid .small,.about-note,.about-foot p{color:var(--muted)}
+.about-grid .actions a{font-size:.9em;padding:9px 13px}
+.about-ideas{margin:0 0 25px}
+.about-ideas>div{display:grid;grid-template-columns:minmax(135px,21%) 1fr;gap:20px;padding:21px 0;border-top:1px solid var(--line)}
+.about-ideas dt{color:var(--purple);font-weight:700;font-size:1.12em}
+.about-ideas small{display:block;font-size:.74em;font-weight:500;color:var(--muted);margin-top:4px}
+.about-ideas dd{margin:0;line-height:1.7}
+.about-foot{border-top:1px solid var(--line);padding-top:20px}
+.about-foot a{color:var(--purple);margin-right:15px}
+@media(max-width:850px){
+ .about-intro{grid-template-columns:1fr;gap:16px}
+ .about-emblem{display:none}
+ .about-grid{grid-template-columns:1fr}
+ .about-intro h1{font-size:clamp(1.75rem,7.8vw,3.2rem)}
+ .about-ideas>div{grid-template-columns:1fr;gap:9px}
+ .about-ideas small{display:inline;margin-left:10px}
+ .about-social .actions{gap:7px}
+ .about-social a.secondary{font-size:.92em;padding-inline:12px}
+}
+@media(max-width:470px){
+ .about-page.wrap{padding-inline:14px}
+ .about-intro{padding:21px 16px}
+ .about-page .actions a{flex:auto}
+ .about-grid .box{padding:17px}
+}
