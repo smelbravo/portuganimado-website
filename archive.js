@@ -17,9 +17,9 @@ function publicVideos(item) {
 function installArchive(record) {
  const {id,title,film,files} = record;
  const series = film?.type === "series";
- const entry = {id,title,year:record.year,type:"Live-action",format:series?"Série":"Filme",
+ const entry = {id,title,year:record.year,type:record.category||"Live-action",format:series?"Série":"Filme",
    genre:film?.genres?.[0] || "Outro",desc:record.description,quality:"",seasons:1,
-   tone:"#5f566c",source:"Internet Archive",lang:"Idioma por confirmar",live:true,
+   tone:"#5f566c",source:"Internet Archive",lang:record.language||"Idioma por confirmar",live:true,
    authorized:files.length>0,approved:files,i:-1};
  const index = entries.findIndex(item => item.id===id);
  if(index<0) entries.unshift(entry);
@@ -31,46 +31,133 @@ function installArchive(record) {
  filmData[id]={...film,overviewPT:record.description};
 }
 
-async function playArchive(entry) {
- const host=document.getElementById("watch");
- if(!host || host.dataset.loading) return;
- host.scrollIntoView({block:"center"});
- if(host.querySelector("video")) return;
- const status=document.getElementById("streamStatus");
- host.dataset.loading="true";
- status.textContent="A verificar os vídeos no Internet Archive…";
- try {
-   const meta=await getMeta(entry);
-   if(!host.isConnected) return;
-   const files=meta.playable.slice().sort((a,b)=>a.name.localeCompare(b.name,"pt",{numeric:true}));
-   if(!files.length) throw Error("Nenhum vídeo aprovado disponível.");
-   const video=document.createElement("video");
-   video.className="player";
-   video.controls=true;
-   video.playsInline=true;
-   video.preload="metadata";
-   video.setAttribute("aria-label",entry.title);
-   const select=document.createElement("select");
-   select.setAttribute("aria-label","Escolher vídeo");
-   select.style.maxWidth="100%";
-   files.forEach(file=>select.add(new Option(episodeLabel(file.name),file.name)));
-   function start() {
-     const file=select.value.split("/").map(encodeURIComponent).join("/");
-     video.src=A+"/download/"+encodeURIComponent(entry.id)+"/"+file;
-     status.textContent=select.value;
-     video.play().catch(()=>{if(!video.error) status.textContent="Carrega em Reproduzir para começar."});
-   }
-   video.onerror=()=>{status.textContent="Não foi possível reproduzir este ficheiro. Verifica a ligação ou escolhe outro formato."};
-   select.onchange=start;
-   host.querySelector(".stream-placeholder").replaceWith(video);
-   if(files.length>1) video.before(select);
-   start();
- } catch(error) {
-   status.textContent=error.message+" Tenta novamente mais tarde.";
- } finally {delete host.dataset.loading}
+function episodeInfo(file) {
+ const match=file.name.match(/(?:^|[^a-z0-9])(?:[st](\d+)[._ -]*)?e(\d+)(?!\d)/i);
+ return {...file,season:match?Number(match[1]||1):0,number:match?Number(match[2]):null};
 }
 
-function episodeLabel(name) {
- const match=name.match(/[ST](\d+)[._ -]*E(\d+)/i);
- return match ? 'Temporada '+Number(match[1])+' · Episódio '+Number(match[2]) : name;
+function episodeList(files) {
+ return files.map(episodeInfo).sort((a,b)=>a.season-b.season || a.number-b.number ||
+   a.name.localeCompare(b.name,"pt",{numeric:true}));
+}
+
+function episodeLabel(file) {
+ return file.number===null?file.name:"T"+file.season+" · Episódio "+file.number;
+}
+
+function listCount(files){return files.length===1?"1 vídeo":files.length+" vídeos"}
+
+function mountEpisodes(entry) {
+ const host=document.getElementById("watch");
+ if(!host || !entry.approved?.length) return;
+ const grid=document.createElement("section");
+ grid.className="episodes-ui";
+ host.querySelector("h2").textContent=entry.title;
+ host.querySelector("p").textContent="Internet Archive · "+entry.lang+(entry.format==="Série"?" · "+listCount(entry.approved):"");
+ host.querySelector(".stream-placeholder").after(grid);
+ const status=document.getElementById("streamStatus");
+ let list=episodeList(entry.approved.map(name=>({name})));
+ let index=0,season=list[0].season,video;
+ grid.innerHTML=`<div class="episode-controls">
+   <button class="secondary" data-prev>‹ Anterior</button>
+   <button class="primary" data-next>Seguinte ›</button>
+   <label><input type="checkbox" data-auto> Avançar automaticamente</label>
+ </div><div class="season-list" aria-label="Temporadas"></div>
+ <div class="episode-grid"></div>`;
+ const prev=grid.querySelector("[data-prev]"),next=grid.querySelector("[data-next]");
+ const auto=grid.querySelector("[data-auto]");
+ auto.checked=read("autoplay",false)===true;
+ auto.onchange=()=>write("autoplay",auto.checked);
+ const seenKey="seen:"+entry.id;
+ const watched=new Set(read(seenKey,[]));
+ function mark(name,done){
+   if(done)watched.add(name);
+   else watched.delete(name);
+   write(seenKey,[...watched]);
+ }
+ const seasons=grid.querySelector(".season-list"),cards=grid.querySelector(".episode-grid");
+ function draw(){
+   prev.disabled=index===0;
+   next.disabled=index===list.length-1;
+   grid.hidden=list.length===1 && entry.format!=="Série";
+   seasons.replaceChildren();
+   cards.replaceChildren();
+   for(const n of new Set(list.map(f=>f.season))){
+     const tab=document.createElement("button");
+     tab.textContent=n?"Temporada "+n:"Vídeos";
+     tab.setAttribute("aria-pressed",n===season);
+     tab.onclick=()=>{season=n;draw();seasons.querySelector('[aria-pressed=true]').focus({preventScroll:true})};
+     seasons.append(tab);
+   }
+   list.forEach((f,i)=>{
+     if(f.season!==season)return;
+     const card=document.createElement("button");
+     card.title=f.name;
+     card.setAttribute("aria-pressed",i===index && !!video);
+     const label=document.createElement("strong");
+     label.textContent=f.number===null?f.name:"Episódio "+f.number;
+     const note=document.createElement("small");
+     const duration=Number(f.length);
+     note.textContent=(i===index && video?"▶ Em reprodução":"▶ Ver")+(duration>0?" · "+Math.round(duration/60)+" min":"");
+     card.append(label,note);
+     const tile=document.createElement("div");
+     tile.className="episode-tile";
+     const toggle=document.createElement("button");
+     toggle.className="seen-toggle";
+     toggle.setAttribute("aria-label","Visto · "+episodeLabel(f));
+     function updateMark(){
+       toggle.setAttribute("aria-pressed",watched.has(f.name));
+       toggle.textContent=watched.has(f.name)?"✓ Visto":"Marcar como visto";
+     }
+     updateMark();
+     toggle.onclick=()=>{mark(f.name,!watched.has(f.name));updateMark()};
+     tile.append(card,toggle);
+     card.onclick=()=>start(i);
+     cards.append(tile);
+   });
+ }
+ async function start(i){
+   if(host.dataset.loading || !list[i])return;
+   const name=list[i].name;
+   if(!video){
+     host.dataset.loading="true";
+     status.textContent="A confirmar a disponibilidade no Archive…";
+     try{
+       const meta=await getMeta(entry);
+       if(!host.isConnected)return;
+       const available=episodeList(meta.playable);
+       i=available.findIndex(f=>f.name===name);
+       if(i<0){metaCache.delete(entry.id);status.textContent="Vídeo indisponível. Escolhe outro episódio ou tenta novamente.";return}
+       list=available;
+       video=document.createElement("video");
+       video.className="player";
+       video.controls=true;
+       video.playsInline=true;
+       video.onended=()=>{
+         if(entry.format==="Série")mark(list[index].name,true);
+         if(auto.checked && index+1<list.length)start(index+1);
+         else {draw();status.textContent="Reprodução terminada."}
+       };
+       video.onerror=()=>{status.textContent="Não foi possível reproduzir este vídeo. Tenta novamente ou escolhe outro episódio."};
+       host.querySelector(".stream-placeholder").replaceWith(video);
+     }catch(error){status.textContent="Não foi possível consultar o Archive. Tenta novamente.";return}
+     finally{delete host.dataset.loading}
+   }
+   index=i;
+   season=list[i].season;
+   draw();
+   video.setAttribute("aria-label",entry.title+" · "+episodeLabel(list[i]));
+   video.src=A+"/download/"+encodeURIComponent(entry.id)+"/"+name.split("/").map(encodeURIComponent).join("/");
+   status.textContent=list.length===1?entry.title:episodeLabel(list[i]);
+   video.play().catch(error=>{if(error.name==="NotAllowedError")status.textContent="Carrega no vídeo para iniciar a reprodução."});
+   video.scrollIntoView({block:"nearest"});
+ }
+ prev.onclick=()=>start(index-1);
+ next.onclick=()=>start(index+1);
+ host.beginPlayback=()=>video?video.scrollIntoView({block:"center"}):start(0);
+ draw();
+}
+
+function playArchive(){
+ document.getElementById("watch")?.beginPlayback?.();
 }
