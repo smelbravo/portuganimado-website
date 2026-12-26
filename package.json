@@ -1,0 +1,11 @@
+{
+  "name": "portuganimado-website",
+  "version": "0.4.0",
+  "private": true,
+  "description": "Proposta independente de biblioteca de animação em português de Portugal",
+  "type": "module",
+  "scripts": {
+    "start": "node scripts/serve.mjs",
+    "test": "node scripts/check.mjs"
+  }
+}
