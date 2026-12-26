@@ -24,9 +24,9 @@ const ptSynopsis={
 };
 function filmFor(e){return filmData[e.id]||{}}
 function filmDescription(e){return filmFor(e).overviewPT??ptSynopsis[e.id]??e.desc}
-function filmPoster(e){let f=filmFor(e);return f.localizedPoster||f.ptPoster||f.localPoster||f.poster||""}
+function filmPoster(e){return posterRegions.url(filmFor(e))}
 function filmRating(e){let f=filmFor(e),n=Number(f.imdbRating);return n>0&&n<=10?n.toLocaleString("pt-PT",{minimumFractionDigits:1,maximumFractionDigits:1}):""}
-function posterCredit(e){let f=filmFor(e);if(f.localizedPoster)return {name:"TMDB",url:"https://www.themoviedb.org/"};if(f.ptPoster)return {name:f.ptPosterCredit,url:f.ptPosterSource};if(f.localPoster||f.poster)return {name:"Cinemeta / Metahub",url:"https://www.stremio.com/"};return null}
+function posterCredit(e){let f=filmFor(e);if(f.localizedPoster && filmPoster(e)===f.localizedPoster)return {name:"TMDB",url:"https://www.themoviedb.org/"};if(f.ptPoster)return {name:f.ptPosterCredit,url:f.ptPosterSource};if(f.localPoster||f.poster)return {name:"Cinemeta / Metahub",url:"https://www.stremio.com/"};return null}
 async function requestJSON(url,options={}){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
  try{let r=await fetch(url,{...options,signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}
@@ -50,7 +50,8 @@ async function refreshFilm(e){
       let kind=f.type==="series"?"tv":"movie",d=await tmdbRequest(kind+"/"+result.id+"?language=pt-PT");
       if(d.overview&&f.scope!=="series"){f.overviewPT=d.overview;f.fromTMDB=true}
       if(Number(d.vote_count)>0&&Number(d.vote_average)>0)f.tmdbRating=Number(d.vote_average).toFixed(1);
-      if(/^\/[a-zA-Z0-9._-]+$/.test(d.poster_path||""))f.localizedPoster="https://image.tmdb.org/t/p/w500"+d.poster_path;
+      const images=await tmdbRequest(kind+"/"+result.id+"/images");
+      Object.assign(f,posterRegions.choose({...d,images}));
       f.tmdbId=d.id;
     }):Promise.resolve(),
     metadataKeys.omdb?requestJSON("https://www.omdbapi.com/?i="+encodeURIComponent(f.imdb)+"&apikey="+encodeURIComponent(metadataKeys.omdb)).then(d=>{

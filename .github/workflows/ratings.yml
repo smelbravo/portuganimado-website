@@ -8,6 +8,7 @@ on:
     paths:
       - catalog.js
       - movie-data.js
+      - posters.js
       - scripts/ratings.mjs
       - .github/workflows/ratings.yml
 permissions:

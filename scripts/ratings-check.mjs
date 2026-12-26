@@ -9,6 +9,7 @@ const results=await collect(row,async(source,path)=>{
  if(source==="omdb")return {Response:"True",imdbID:imdb,imdbRating:"8.8",apikey:"private",
    Ratings:[{Source:"Rotten Tomatoes",Value:"93%"},{Source:"Metacritic",Value:"80/100"}]};
  if(path.startsWith("find/"))return {tv_results:[{id:12}]};
+ if(path==="tv/12/images")return {posters:[]};
  assert.ok(path.startsWith("tv/12?"));
  return {id:12,vote_count:20,vote_average:8.45,poster_path:"/abc.jpg",overview:"Teste"};
 });
@@ -40,3 +41,16 @@ console.log("OK: TMDB, OMDb, dados publicados e indisponibilidade das fontes.");
 assert.equal(context.useSnapshot({updated:"2000-01-01",items:{}}),false);
 assert.equal(context.useSnapshot({updated:"2027-01-10",items:{[imdb]:{tmdbId:45,tmdbRating:7.6}}}),true);
 assert.equal(context.filmData.sample.tmdbId,45);
+
+const poster=(lang,country,code)=>({iso_639_1:lang,iso_3166_1:country,file_path:"/"+code+".jpg"});
+const original=poster("ja","JP","jp");
+const portuguese=poster("pt","PT","pt");
+const spanish=poster("es","ES","es");
+const choose=posters=>posterRegions.choose({original_language:"ja",poster_path:"/jp.jpg",images:{posters}});
+assert.ok(choose([original,spanish,portuguese]).localizedPoster.endsWith("/pt.jpg"));
+assert.ok(choose([original,poster("pt","BR","br"),spanish]).localizedPoster.endsWith("/es.jpg"));
+assert.ok(choose([original]).localizedPoster.endsWith("/jp.jpg"));
+assert.ok(choose([original,poster("en",null,"en")]).localizedPoster.endsWith("/en.jpg"));
+assert.equal(posterRegions.url({ptPoster:"cartaz-pt",...choose([original,spanish])}),"cartaz-pt");
+assert.equal(posterRegions.url({localPoster:"fallback"}),"fallback");
+console.log("OK: cartazes portugueses, europeus e originais.");
