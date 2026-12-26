@@ -68,3 +68,9 @@ Em main sincronizada, usa a pesquisa para editar uma ficha ou gera uma nova. Gua
 O leitor aceita S01E02, T1.E02 e E02. Um número sem temporada é agrupado na primeira temporada. Os restantes ficheiros conservam o nome. As marcas de visualização e o avanço automático ficam guardados no navegador. Botões anterior e seguinte usam os ficheiros aprovados disponíveis no Archive por ordem numérica.
 
 A ficha usa Cinemeta / IMDb e oferece uma ligação para o TMDB. A chave pessoal em Fontes de metadados permite consultar os votos e detalhes do TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Os créditos PT-PT são consultados pela API MediaWiki da Wiki Dobragens Portuguesas através das correspondências em dubbing.js. Atribuição e ligação à página original em cada ficha. Os créditos da obra podem abranger várias edições.
+
+## Classificações no site e no editor
+
+O workflow ratings.yml em main consulta TMDB e OMDb às 05:27 UTC e após alterações aos dados do catálogo. Usa os segredos de Actions TMDB_API_KEY e OMDB_API_KEY. O resultado público da branch metadata é ratings.json, indexado pelo identificador IMDb. O Pages e o editor consultam o mesmo ficheiro. Se a atualização falhar, mantém-se a versão anterior. A página de fontes também permite testar chaves opcionais durante a sessão.
+
+Fontes: https://www.themoviedb.org/ e https://www.omdbapi.com/. Em caso de mudança de repositório, atualiza o endereço público em ratings.js e os segredos do GitHub.

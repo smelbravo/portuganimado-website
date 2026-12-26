@@ -1,0 +1,53 @@
+name: Classificações TMDB e OMDb
+on:
+  workflow_dispatch:
+  schedule:
+    - cron: '27 5 * * *'
+  push:
+    branches: [main]
+    paths:
+      - catalog.js
+      - movie-data.js
+      - scripts/ratings.mjs
+      - .github/workflows/ratings.yml
+permissions:
+  contents: write
+concurrency:
+  group: ratings
+  cancel-in-progress: false
+
+jobs:
+  ratings:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-latest
+    timeout-minutes: 12
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Validar catálogo
+        run: npm test
+      - name: Consultar APIs
+        env:
+          TMDB_API_KEY: ${{ secrets.TMDB_API_KEY }}
+          OMDB_API_KEY: ${{ secrets.OMDB_API_KEY }}
+        run: node scripts/ratings.mjs
+      - name: Publicar apenas os resultados
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          set -eu
+          gh auth setup-git
+          git config user.name "github-actions[bot]"
+          git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          if git ls-remote --exit-code origin refs/heads/metadata >/dev/null; then
+            git fetch --depth=1 origin refs/heads/metadata
+            git switch -c metadata FETCH_HEAD
+          else
+            git switch --orphan metadata
+          fi
+          git add -- ratings.json
+          if ! git diff --cached --quiet; then
+            git commit -m "Atualizar classificações públicas"
+            git push origin HEAD:refs/heads/metadata
+          fi
