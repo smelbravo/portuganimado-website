@@ -117,3 +117,24 @@ assert.equal(labelForEdit("S01E01.mp4"),"T1 · Episódio 1 — Novo título da A
 console.log("OK: títulos personalizados, revisão, temporadas e reposição automática.");
 
 assert.equal(changes([originalShow],[customShow])[0].action,"Títulos");
+
+// Simular uma ficha aberta com títulos da API enquanto chega um novo catálogo.
+const stalePage={id:"serie-cache",approved:["T1.E03.mp4","S01E06.mp4"]};
+const latest='window.archiveCatalog = '+JSON.stringify([{id:stalePage.id,episodeTitles:{"1x3":"3. O Primeiro Amigo","1x6":"6. A Traição de Dyce"}}])+';';
+const readPublished=source=>scope.episodeNames.readTitles(source,stalePage);
+stalePage.episodeTitles=readPublished(latest);
+const asSeen=(n,title)=>scope.episodeNames.title({episodeTitles:{["1x"+n]:title}},{season:1,number:n});
+assert.equal(asSeen(3,stalePage.episodeTitles["1x3"]),"Episódio 3 — O Primeiro Amigo");
+assert.equal(asSeen(6,stalePage.episodeTitles["1x6"]),"Episódio 6 — A Traição de Dyce");
+assert.equal(asSeen(6,"3. As regras"),"Episódio 6 — 3. As regras");
+assert.equal(asSeen(1,"3.14"),"Episódio 1 — 3.14");
+assert.equal(Object.keys(readPublished('window.archiveCatalog = [{"id":"serie-cache"}];')).length,0);
+assert.throws(()=>readPublished(latest+'alert(1);'));
+assert.throws(()=>readPublished(latest.replace("1x3","1x8")));
+assert.equal(readPublished("window.archiveCatalog = [];"),null);
+for(const item of records){
+ if(!item.episodeTitles)continue;
+ const saved=scope.episodeNames.readTitles(readFileSync(new URL("../catalog.js",import.meta.url),"utf8"),{id:item.id,approved:item.files});
+ assert.deepEqual({...saved},{...item.episodeTitles});
+}
+console.log("OK: releitura das edições guardadas e apresentação sem numeração duplicada.");

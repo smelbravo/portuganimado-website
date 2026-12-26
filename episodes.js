@@ -33,7 +33,10 @@ globalThis.episodeNames=(()=>{
  function title(entry,file){
    if(file.number===null)return file.name;
    const manual=entry.episodeTitles?.[key(file)];
-   const name=typeof manual==="string" && manual.trim() || automatic(entry,file,filmFor(entry)).text;
+   let name=typeof manual==="string" && manual.trim() || automatic(entry,file,filmFor(entry)).text;
+   // Algumas listas importadas já incluem o número, por exemplo «3. O Primeiro Amigo».
+   const numberedTitle=name.match(/^(?:episódio\s+)?(\d+)(?:\.|:|\s*[-–—])\s+(.+)$/i);
+   if(numberedTitle && Number(numberedTitle[1])===file.number)name=numberedTitle[2];
    return "Episódio "+file.number+(name?" — "+name:"");
  }
  function numbered(files){
@@ -49,5 +52,13 @@ globalThis.episodeNames=(()=>{
    }
    return result;
  }
- return {info,clean,key,automatic,title,numbered,validate};
+ // O editor publica uma atribuição com um array JSON. Nunca executar o texto recebido.
+ function readTitles(source,entry){
+   const data=source.trim().match(/^window\.archiveCatalog\s*=\s*(\[[\s\S]*\])\s*;$/);
+   if(!data)throw Error("Catálogo inválido");
+   const item=JSON.parse(data[1]).find(row=>row.id===entry.id);
+   if(!item)return null;
+   return validate(item.episodeTitles??{},entry.approved);
+ }
+ return {info,clean,key,automatic,title,numbered,validate,readTitles};
 })();

@@ -1,5 +1,6 @@
 "use strict";
 const A="https://archive.org", profile=A+"/details/@smel733";
+const titleChecks=new WeakMap();
 window.archiveCatalog.forEach(installArchive);
 const main=document.querySelector("main"),modal=document.getElementById("modal"),toast=document.getElementById("toast");
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem("pa2-"+k))??d}catch{return d}};
@@ -39,6 +40,7 @@ function detail(e){selectedDetail=e;selectedSeason=1;currentTab=e.format==="Sér
  const f=filmFor(e);
  main.innerHTML='<div class="wrap"><a class="small" href="#catalogo">‹ Voltar ao catálogo</a><div class="details-top"><div id="detailCover">'+art(e,false)+coverSource(e)+'</div><div><span class="tag">'+esc(e.source)+'</span><span class="tag">'+esc(e.lang)+'</span><h1>'+esc(e.title)+'</h1><div class="small" id="detailLine">'+e.year+' · '+e.type+' · '+esc(e.genre)+' · '+e.format+(e.quality?' · '+e.quality:'')+(f.runtime?' · '+esc(f.runtime):'')+'</div><div id="filmRatings" class="rating-row">'+ratingRow(e)+'</div><p id="filmSynopsis">'+esc(filmDescription(e))+'</p><div class="actions">'+(e.authorized?'<button class="primary" data-play>▶ Ver agora</button>':e.live?archiveLink(e,"primary"):'<button class="primary" data-tabjump="Informações">Consultar ficha</button>')+'<button id="detailSave" class="secondary" data-save="'+esc(e.id)+'">'+(favorites.includes(e.id)?'♥ Guardado':'♡ Guardar')+'</button>'+(e.live?'<button class="secondary" data-tabjump="Fonte">Fonte e metadados</button>':'')+'</div>'+(!e.authorized&&e.live?'<p class="stream-status">Reprodução no site ainda indisponível para este título.</p>':'')+'</div></div>'+(e.authorized?'<div id="watch" class="box stream-panel"><h2>Ver no Portuganimado</h2><p class="small">Streaming direto através da API do Internet Archive.</p><div class="stream-placeholder"><button class="primary" data-play>▶ Começar a ver</button></div><p id="streamStatus" aria-live="polite" class="small">Escolhe um vídeo para começar.</p></div>':'')+'<div class="tabs" role="tablist">'+(e.format==="Série"&&!e.authorized?["Episódios"]:[]).concat(["Informações","Galeria","Extras","Fonte"]).map(t=>'<button role="tab" data-tab="'+t+'">'+t+'</button>').join("")+'</div><section id="detailContent" role="tabpanel"></section></div>';
  mountEpisodes(e);
+ syncOpenTitles();
  renderTab();let token=routeToken;refreshFilm(e).then(()=>{if(token!==routeToken||selectedDetail!==e)return;updateFilmDetails(e)});
 }
 function updateFilmDetails(e){
@@ -131,3 +133,30 @@ loadRatings().then(ready=>{
  }
  if(selectedDetail && document.getElementById("filmRatings"))updateFilmDetails(selectedDetail);
 });
+
+// Uma publicação pelo editor altera catalog.js sem recarregar os separadores abertos.
+
+async function syncOpenTitles(){
+ const entry=selectedDetail;
+ const host=document.getElementById("watch");
+ if(!entry?.approved?.length || entry.format!=="Série" || !host?.refreshEpisodeNames ||
+    location.protocol==="file:" || document.hidden || Date.now()-(titleChecks.get(host)||0)<15000)return;
+ const checkedTitlesAt=Date.now();
+ titleChecks.set(host,checkedTitlesAt);
+ try{
+   const url="catalog.js?rev="+Math.floor(checkedTitlesAt/60000);
+   const response=await fetch(url,{cache:"no-store",signal:AbortSignal.timeout(9000)});
+   if(!response.ok)return;
+   const titles=episodeNames.readTitles(await response.text(),entry);
+   if(!titles || selectedDetail!==entry || !host.isConnected || JSON.stringify(titles)===JSON.stringify(entry.episodeTitles||{}))return;
+   entry.episodeTitles=titles;
+   host.refreshEpisodeNames();
+   if(currentTab==="Episódios")renderTab();
+ }catch{
+   // A cópia incluída na página continua disponível durante uma falha de ligação.
+ }
+}
+document.addEventListener("visibilitychange",syncOpenTitles);
+window.addEventListener("focus",syncOpenTitles);
+window.addEventListener("pageshow",syncOpenTitles);
+setInterval(syncOpenTitles,60000);
