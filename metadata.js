@@ -26,7 +26,7 @@ function filmFor(e){return filmData[e.id]||{}}
 function filmDescription(e){return filmFor(e).overviewPT??ptSynopsis[e.id]??e.desc}
 function filmPoster(e){return posterRegions.url(filmFor(e))}
 function filmRating(e){let f=filmFor(e),n=Number(f.imdbRating);return n>0&&n<=10?n.toLocaleString("pt-PT",{minimumFractionDigits:1,maximumFractionDigits:1}):""}
-function posterCredit(e){let f=filmFor(e);if(f.localizedPoster && filmPoster(e)===f.localizedPoster)return {name:"TMDB",url:"https://www.themoviedb.org/"};if(f.ptPoster)return {name:f.ptPosterCredit,url:f.ptPosterSource};if(f.localPoster||f.poster)return {name:"Cinemeta / Metahub",url:"https://www.stremio.com/"};return null}
+function posterCredit(e){let f=filmFor(e);const verified=posterRegions.credit(f);if(verified)return verified;if(f.localizedPoster && filmPoster(e)===f.localizedPoster)return {name:"TMDB",url:"https://www.themoviedb.org/"};if(f.ptPoster)return {name:f.ptPosterCredit,url:f.ptPosterSource};if(f.localPoster||f.poster)return {name:"Cinemeta / Metahub",url:"https://www.stremio.com/"};return null}
 async function requestJSON(url,options={}){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
  try{let r=await fetch(url,{...options,signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}

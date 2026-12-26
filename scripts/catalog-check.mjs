@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {changes} from "./publish.mjs";
 
 const scope=vm.createContext({window:{},structuredClone});
-for(const name of ["movie-data","posters","metadata","entries","catalog","archive","dubbing","sources"]){
+for(const name of ["movie-data","ratings-base","ratings","posters","metadata","entries","catalog","archive","dubbing","sources"]){
   vm.runInContext(readFileSync(new URL("../"+name+".js",import.meta.url),"utf8"),scope);
 }
 const evaluate=source=>vm.runInContext(source,scope);
@@ -29,3 +29,12 @@ assert.equal(changes([],records).length,records.length);
 assert.throws(()=>changes(records,[]));
 assert.equal(scope.dubFields("|estudio=[[Teste]]<br>[[Outro]]")[0][1],"Teste · Outro");
 console.log("OK: catálogo, ordenação de episódios, disponibilidade, dobragem e revisão de alterações.");
+
+evaluate("useSnapshot(window.publicFilmRatings);");
+assert.ok(!evaluate("entries.some(e=>e.year===1894)"));
+const featured=evaluate("entries.filter(e=>/Medabots|Doraemon|Oliver e Benji/i.test(e.title))");
+assert.equal(featured.length,4);
+for(const entry of featured){
+ const selected=evaluate("filmPoster("+JSON.stringify({id:entry.id})+")");
+ assert.ok(selected && !selected.includes("undefined"),entry.title);
+}

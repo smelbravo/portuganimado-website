@@ -36,7 +36,14 @@ function showMatch(){
  field("summary").textContent=film ? [film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",film.tmdbRating?"TMDB "+film.tmdbRating+"/10":"",film.rtRating?"Rotten Tomatoes "+film.rtRating:"",film.metaRating?"Metacritic "+film.metaRating:"",film.overviewPT].filter(Boolean).join(" · ") : draft.description;
  field("description").value=draft.description;
  field("year").value=String(film?.releaseInfo||"").match(/^\d{4}/)?.[0]||"—";
- field("poster").src=posterRegions.url(film||{}) || "https://archive.org/services/img/"+draft.id;
+ const image=field("poster");
+ image.referrerPolicy="no-referrer";
+ image.onerror=()=>{
+   image.onerror=null;
+   const alternative=posterRegions.alternative(film||{});
+   if(alternative)image.src=alternative;
+ };
+ image.src=posterRegions.url(film||{}) || "https://archive.org/services/img/"+draft.id;
 }
 matches.onchange=showMatch;
 

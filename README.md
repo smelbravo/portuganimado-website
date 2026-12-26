@@ -76,3 +76,5 @@ O workflow ratings.yml em main consulta TMDB e OMDb às 05:27 UTC e após altera
 Fontes: https://www.themoviedb.org/ e https://www.omdbapi.com/. Em caso de mudança de repositório, atualiza o endereço público em ratings.js e os segredos do GitHub.
 
 Os cartazes são escolhidos por país e idioma em posters.js. Uma edição PT-PT confirmada tem prioridade sobre uma correspondência por idioma.
+
+Cartazes de Medabots e Campeões: Oliver e Benji — Desafio Europeu consultados na Wiki Dobragens Portuguesas (wikidobragens.fandom.com). Alternativa de Medabots: TVmaze (https://www.tvmaze.com/). Os créditos dos cartazes aparecem nas fichas.
