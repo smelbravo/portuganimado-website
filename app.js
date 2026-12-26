@@ -49,7 +49,7 @@ function checkAvailability(container,refresh){
   });
 }
 
-function card(e){let saved=favorites.includes(e.id),score=filmRating(e);return '<article class="card"><a href="#titulo/'+encodeURIComponent(e.id)+'" aria-label="Ver ficha de '+esc(e.title)+(availability(e)?' · '+availability(e):'')+'">'+art(e)+'<div class="card-text"><span class="card-title">'+esc(e.title)+'</span><span class="small">'+e.year+' · '+esc(e.type)+(e.quality?' · '+esc(e.quality):'')+'</span>'+(availability(e)?'<span class="small playable">'+availability(e)+'</span>':'')+(score?'<span class="card-rating"><span aria-hidden="true">★</span> '+score+' <span>IMDb</span></span>':'')+'</div></a><button type="button" class="save '+(saved?'saved':'')+'" data-save="'+esc(e.id)+'" aria-label="'+(saved?'Remover dos favoritos':'Adicionar aos favoritos')+'" aria-pressed="'+saved+'">'+(saved?'♥':'♡')+'</button></article>'}
+function card(e){let saved=favorites.includes(e.id),score=filmRating(e);return '<article class="card"><a href="#titulo/'+encodeURIComponent(e.id)+'" aria-label="Ver ficha de '+esc(e.title)+(availability(e)?' · '+availability(e):'')+'">'+art(e)+'<div class="card-text"><span class="card-title">'+esc(e.title)+'</span><span class="small">'+e.year+' · '+esc(e.type)+(e.quality?' · '+esc(e.quality):'')+'</span>'+(availability(e)?'<span class="small playable" style="display:block">'+availability(e)+'</span>':'')+(score?'<span class="card-rating"><span aria-hidden="true">★</span> '+score+' <span>IMDb</span></span>':'')+'</div></a><button type="button" class="save '+(saved?'saved':'')+'" data-save="'+esc(e.id)+'" aria-label="'+(saved?'Remover dos favoritos':'Adicionar aos favoritos')+'" aria-pressed="'+saved+'">'+(saved?'♥':'♡')+'</button></article>'}
 function rail(title,list,link){const id="rail-"+Math.random().toString(36).slice(2,8);return '<section class="group"><div class="heading"><h2>'+esc(title)+'</h2><div class="rail-actions">'+(link?'<a href="'+link+'">Ver todos</a>':'')+'<button class="arrow" data-scroll="'+id+'" data-dir="-1" aria-label="Anterior">‹</button><button class="arrow" data-scroll="'+id+'" data-dir="1" aria-label="Seguinte">›</button></div></div><div class="rail" id="'+id+'">'+list.map(card).join("")+'</div></section>'}
 function pageHead(t,p){return '<div class="page-head"><h1>'+esc(t)+'</h1><p>'+esc(p)+'</p></div>'}
 function resumeRail(){
@@ -59,7 +59,7 @@ function resumeRail(){
     .map(e=>{
       const item=saved[e.id];
       const label=catalogTypes.isSeries(e.format)?episodeLabel(episodeInfo({name:item.file}),e):"";
-      return '<a class="box" href="#titulo/'+encodeURIComponent(e.id)+'?retomar=1"><strong>'+esc(e.title)+'</strong><br>'+esc(label)+' <span class="small">'+Math.floor(item.time/60)+' min '+Math.floor(item.time%60)+' s</span></a>';
+      return '<a class="box" style="overflow-wrap:anywhere" href="#titulo/'+encodeURIComponent(e.id)+'?retomar=1"><strong>'+esc(e.title)+'</strong><br>'+esc(label)+' <span class="small">'+Math.floor(item.time/60)+' min '+Math.floor(item.time%60)+' s</span></a>';
     });
   return links.length?'<section class="group"><h2>Continuar a ver</h2><div class="rail">'+links.join("")+'</div></section>':"";
 }
@@ -69,10 +69,11 @@ const el=id=>document.getElementById(id);el("search").value=params.get("q")||"";
 const voices = new Map();
 const creditStatus = el("creditsStatus");
 el("voice").value=params.get("voz")||"";
-let requested=false;
+let requested=false, loadingCredits=false;
 function searchVoices(){
   if(requested)return;
   requested=true;
+  loadingCredits=true;
   const queue=entries.filter(dubPage);
   let failed=false;
   async function load(){
@@ -87,6 +88,7 @@ function searchVoices(){
   creditStatus.textContent="A consultar créditos de dobragem…";
   Promise.all([load(),load(),load()]).then(()=>{
     if(!creditStatus.isConnected)return;
+    loadingCredits=false;
     creditStatus.textContent=failed?"Algumas fichas de dobragem ficaram indisponíveis.":"Pesquisa limitada às vozes identificadas na Wiki Dobragens Portuguesas.";
     filter();
   });
@@ -111,7 +113,12 @@ function filter(){
   const actor=norm(el("voice").value.trim());
   creditStatus.hidden=!actor;
   if(actor)searchVoices();
-  let q=norm(el("search").value),t=el("type").value,f=el("format").value,g=el("genre").value,d=el("decade").value,s=el("sort").value;let results=entries.filter(e=>(!actor||voices.get(e.id)?.some(name=>norm(name).includes(actor)))&&(el("availability").value==="Todos"||availability(e))&&(!q||norm(e.title+" "+filmDescription(e)+" "+e.year+" "+e.lang+" "+(filmFor(e).name||"")).includes(q))&&(t==="Todos"||e.type===t)&&(f==="Todos"||e.format===f)&&(g==="Todos"||e.genre===g)&&(d==="Todos"||Math.floor(e.year/10)*10===+d));results.sort((a,b)=>s==="az"?a.title.localeCompare(b.title,"pt"):s==="za"?b.title.localeCompare(a.title,"pt"):s==="new"?b.year-a.year:s==="old"?a.year-b.year:s==="rating"?(Number(filmFor(b).imdbRating)||0)-(Number(filmFor(a).imdbRating)||0)||a.i-b.i:a.i-b.i);el("count").textContent=results.length+" "+(results.length===1?"resultado":"resultados");el("results").innerHTML=results.length?results.map(card).join(""):'<div class="empty">Nenhum título encontrado. Experimenta outros filtros.</div>';}
+  let q=norm(el("search").value),t=el("type").value,f=el("format").value,g=el("genre").value,d=el("decade").value,s=el("sort").value;let results=entries.filter(e=>(!actor||voices.get(e.id)?.some(name=>norm(name).includes(actor)))&&(el("availability").value==="Todos"||availability(e))&&(!q||norm(e.title+" "+filmDescription(e)+" "+e.year+" "+e.lang+" "+(filmFor(e).name||"")).includes(q))&&(t==="Todos"||e.type===t)&&(f==="Todos"||e.format===f)&&(g==="Todos"||e.genre===g)&&(d==="Todos"||Math.floor(e.year/10)*10===+d));results.sort((a,b)=>s==="az"?a.title.localeCompare(b.title,"pt"):s==="za"?b.title.localeCompare(a.title,"pt"):s==="new"?b.year-a.year:s==="old"?a.year-b.year:s==="rating"?(Number(filmFor(b).imdbRating)||0)-(Number(filmFor(a).imdbRating)||0)||a.i-b.i:a.i-b.i);el("count").textContent=results.length+" "+(results.length===1?"resultado":"resultados");if(actor && loadingCredits){
+    el("results").innerHTML="";
+    el("count").textContent="A pesquisar…";
+    return;
+  }
+  el("results").innerHTML=results.length?results.map(card).join(""):'<div class="empty">Nenhum título encontrado. Experimenta outros filtros.</div>';}
 Object.keys(filters).forEach(i=>el(i).addEventListener(i==="search"||i==="voice"?"input":"change",filter));el("reset").onclick=()=>{el("voice").value="";el("search").value="";["type","format","genre","decade","availability"].forEach(i=>el(i).value="Todos");el("sort").value="recent";filter()};
 filter();
 restoreCatalog();
@@ -119,14 +126,14 @@ const checking=el("checking");
 if(entries.some(e=>e.authorized && e.approved?.length && !metaCache.has(e.id))){
   checking.textContent="A confirmar vídeos disponíveis…";
   checkAvailability(checking,()=>{
-    const focused=document.activeElement.closest("#results a");
+    const focused=document.activeElement?.closest("#results a");
     filter();
     if(focused) Array.from(el("results").querySelectorAll("a")).find(a=>a.hash===focused.hash)?.focus({preventScroll:true});
     else if(!el("results").contains(document.activeElement) && document.activeElement===document.body) restoreCatalog();
   });
 }
 }
-async function getMeta(e){if(!e.live)return null;if(metaCache.has(e.id))return metaCache.get(e.id);let controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);try{const r=await fetch(A+"/metadata/"+encodeURIComponent(e.id),{signal:controller.signal,credentials:"omit"});if(!r.ok)throw Error("HTTP "+r.status);const j=await r.json();if(!j.metadata?.identifier)throw Error("Registo inválido");const result={title:j.metadata.title,creator:j.metadata.creator,date:j.metadata.publicdate,license:j.metadata.licenseurl,sound:j.metadata.sound,playable:e.approved?publicVideos(j).filter(file=>e.approved.includes(file.name)):[],files:(j.files||[]).filter(f=>f.source==="original"&&/\.(mkv|mp4|avi|webm|mov|mpeg|mpg|ogv)$/i.test(f.name)).map(f=>({name:f.name,length:Number(f.length)||0,format:f.format,size:Number(f.size)||0})),thumbs:(j.files||[]).filter(f=>f.format==="Thumbnail"&&/\.jpg$/i.test(f.name)).slice(0,6).map(f=>f.name)};metaCache.set(e.id,result);return result}finally{clearTimeout(timeout)}}
+async function getMeta(e){if(!e.live)return null;if(metaCache.has(e.id))return metaCache.get(e.id);let controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);try{const r=await fetch(A+"/metadata/"+encodeURIComponent(e.id),{signal:controller.signal,credentials:"omit"});if(!r.ok)throw Error("HTTP "+r.status);const j=await r.json();if(j.metadata?.identifier!==e.id)throw Error("Registo inválido");const result={title:j.metadata.title,creator:j.metadata.creator,date:j.metadata.publicdate,license:j.metadata.licenseurl,sound:j.metadata.sound,playable:e.approved?publicVideos(j).filter(file=>e.approved.includes(file.name)):[],files:(j.files||[]).filter(f=>f.source==="original"&&/\.(mkv|mp4|avi|webm|mov|mpeg|mpg|ogv)$/i.test(f.name)).map(f=>({name:f.name,length:Number(f.length)||0,format:f.format,size:Number(f.size)||0})),thumbs:(j.files||[]).filter(f=>f.format==="Thumbnail"&&/\.jpg$/i.test(f.name)).slice(0,6).map(f=>f.name)};metaCache.set(e.id,result);return result}finally{clearTimeout(timeout)}}
 function archiveLink(e,cls="secondary"){return e.live?'<a class="'+cls+'" href="'+A+'/details/'+encodeURIComponent(e.id)+'" target="_blank" rel="noopener noreferrer">Abrir registo no Internet Archive</a>':''}
 function ratingRow(e){let f=filmFor(e),score=filmRating(e),t=[];if(score)t.push('<a class="film-rating imdb" href="https://www.imdb.com/title/'+esc(f.imdb)+'/" rel="noopener noreferrer" target="_blank"><b>IMDb</b><strong>'+score+'</strong><span>/10</span></a>');if(f.rtRating)t.push('<span class="film-rating"><b>Rotten Tomatoes</b><strong>'+esc(f.rtRating)+'</strong></span>');if(f.metaRating)t.push('<span class="film-rating"><b>Metacritic</b><strong>'+esc(f.metaRating)+'</strong></span>');t.push(tmdbLink(e));return t.join("")}
 function coverSource(e){const credit=posterCredit(e);return credit?'<a class="small cover-source" href="'+esc(credit.url)+'" target="_blank" rel="noopener noreferrer">Cartaz: '+esc(credit.name)+'</a>':''}
