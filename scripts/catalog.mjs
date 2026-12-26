@@ -1,3 +1,4 @@
+import "../classification.js";
 import fs from "node:fs/promises";
 import "../episodes.js";
 
@@ -27,7 +28,7 @@ export async function save(req,res,port) {
       body+=chunk;
       if(body.length>500000) throw Error();
     }
-    const {id,title,year,description,film,files,previous,episodeTitles,action}=JSON.parse(body);
+    const {id,title,year,description,film,files,previous,episodeTitles,action,format,category}=JSON.parse(body);
     if(!/^[\w][\w.-]{0,99}$/.test(id))throw Error();
     const source=(await fs.readFile(file,'utf8')).trim();
     if(!source.startsWith(prefix)) throw Error();
@@ -35,7 +36,10 @@ export async function save(req,res,port) {
     const index=items.findIndex(x=>x.id===id);
     if(JSON.stringify(items[index]??null)!==JSON.stringify(previous)) return res.writeHead(409).end();
     let record;
-    if(action==="episodeTitles"){
+    if(action==="classification"){
+      if(index<0)throw Error();
+      record=globalThis.catalogTypes.classify(items[index],format,category);
+    }else if(action==="episodeTitles"){
       if(index<0)throw Error();
       record=withEpisodeTitles(items[index],episodeTitles);
     }else{
@@ -44,6 +48,8 @@ export async function save(req,res,port) {
          typeof description!=='string' || !/^\d{4}$|^—$/.test(year) ||
          !Array.isArray(files) || !files.every(x=>typeof x==='string' && /\.(mp4|webm|ogv)$/i.test(x))) throw Error();
       record=withEpisodeTitles({...items[index],id,title,year,description,film,files},episodeTitles??items[index]?.episodeTitles??{});
+      if(format!==undefined || category!==undefined)
+        record=globalThis.catalogTypes.classify(record,format===undefined?record.format??null:format,category===undefined?record.category??null:category);
     }
     if(index<0) items.unshift(record);
     else items[index]=record;
