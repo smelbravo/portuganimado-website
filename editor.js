@@ -13,6 +13,7 @@ function resetPreview(){
 }
 lookup.oninput=resetPreview;
 window.archiveCatalog.forEach(installArchive);
+useSnapshot(window.publicFilmRatings);
 entries.filter(e=>e.live).forEach(addEditButton);
 function addEditButton(item){
  const edit=document.createElement("button");

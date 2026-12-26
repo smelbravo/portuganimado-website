@@ -36,3 +36,7 @@ context.requestJSON=async()=>{throw Error("Offline")};
 assert.equal(await context.loadRatings(),false);
 assert.equal(context.filmData.sample.imdbRating,"8.8");
 console.log("OK: TMDB, OMDb, dados publicados e indisponibilidade das fontes.");
+
+assert.equal(context.useSnapshot({updated:"2000-01-01",items:{}}),false);
+assert.equal(context.useSnapshot({updated:"2027-01-10",items:{[imdb]:{tmdbId:45,tmdbRating:7.6}}}),true);
+assert.equal(context.filmData.sample.tmdbId,45);
