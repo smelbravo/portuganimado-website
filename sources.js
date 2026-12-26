@@ -33,12 +33,27 @@ function dubFields(raw){
    if(!table || !/^\|(?:\s*rowspan="\d+"\s*\|)?\s*\[\[/.test(line))continue;
    const actor=wikiText(line.replace(/^\|(?:\s*rowspan="\d+"\s*\|)?/,""));
    if(actor && !fields.some(([,v])=>v===actor)) fields.push([edition?"Voz · "+edition:"Voz",actor]);
-   if(fields.length>=12)break;
+   if(fields.length>=200)break;
  }
  return fields;
 }
 
 const dubRequests=new Map();
+async function dubbingCredits(page){
+ try{
+   if(!dubRequests.has(page.page)){
+     const url=wikiRoot+"api.php?action=parse&prop=wikitext&format=json&origin=*&pageid="+page.page;
+     dubRequests.set(page.page,requestJSON(url).then(data=>{
+       if(data.parse?.title!==page.title)throw Error();
+       return dubFields(data.parse.wikitext["*"]);
+     }));
+   }
+   return await dubRequests.get(page.page);
+ }catch(error){
+   dubRequests.delete(page.page);
+   throw error;
+ }
+}
 async function loadDubbing(e,container){
  const page=dubPage(e);
  if(!page)return;
@@ -49,17 +64,10 @@ async function loadDubbing(e,container){
  container.append(box);
  const status=box.querySelector("p");
  try{
-   if(!dubRequests.has(page.page)){
-     const url=wikiRoot+"api.php?action=parse&prop=wikitext&format=json&origin=*&pageid="+page.page;
-     dubRequests.set(page.page,requestJSON(url).then(data=>{
-       if(data.parse?.title!==page.title)throw Error();
-       return dubFields(data.parse.wikitext["*"]);
-     }));
-   }
-   const rows=await dubRequests.get(page.page);
+   const rows=await dubbingCredits(page);
    if(!box.isConnected)return;
    status.textContent=rows.length?"Créditos da obra por edição, segundo a Wiki Dobragens Portuguesas. A edição do vídeo pode variar.":"Consulta a ficha da Wiki para ver os créditos.";
-   for(const [key,value] of rows){
+   for(const [key,value] of rows.slice(0,12)){
      const dt=document.createElement("dt"),dd=document.createElement("dd");
      dt.textContent=key;
      dd.textContent=value;

@@ -166,7 +166,25 @@ function mountEpisodes(entry) {
        video.className="player";
        video.controls=true;
        video.playsInline=true;
+       let lastTime=0;
+       function savePosition(){
+         if(video.ended || video.currentTime<1 || !host.isConnected)return;
+         const progress=read("progress",{});
+         progress[entry.id]={file:list[index].name,time:video.currentTime,updated:Date.now()};
+         write("progress",progress);
+         lastTime=video.currentTime;
+       }
+       video.ontimeupdate=()=>{
+         if(Math.abs(video.currentTime-lastTime)>=5)savePosition();
+       };
+       video.onpause=savePosition;
+       host.savePosition=savePosition;
        video.onended=()=>{
+         const progress=read("progress",{});
+         if(progress[entry.id]?.file===list[index].name){
+           delete progress[entry.id];
+           write("progress",progress);
+         }
          if(catalogTypes.isSeries(entry.format))mark(list[index].name,true);
          if(auto.checked && index+1<list.length)start(index+1);
          else {draw();status.textContent="Reprodução terminada."}
@@ -176,10 +194,17 @@ function mountEpisodes(entry) {
      }catch(error){status.textContent="Não foi possível consultar o Archive. Tenta novamente.";return}
      finally{delete host.dataset.loading}
    }
+   host.savePosition?.();
    index=i;
    season=list[i].season;
    draw();
    video.setAttribute("aria-label",entry.title+" · "+episodeLabel(list[i],entry));
+   const saved=read("progress",{})[entry.id];
+   video.onloadedmetadata=()=>{
+     if(saved?.file===name && saved.time>0 && saved.time<video.duration){
+       video.currentTime=saved.time;
+     }
+   };
    video.src=A+"/download/"+encodeURIComponent(entry.id)+"/"+name.split("/").map(encodeURIComponent).join("/");
    status.textContent=list.length===1?entry.title:episodeLabel(list[i],entry);
    video.play().catch(error=>{if(error.name==="NotAllowedError")status.textContent="Carrega no vídeo para iniciar a reprodução."});
@@ -187,7 +212,11 @@ function mountEpisodes(entry) {
  }
  prev.onclick=()=>start(index-1);
  next.onclick=()=>start(index+1);
- host.beginPlayback=()=>video?video.scrollIntoView({block:"center"}):start(0);
+ host.beginPlayback=()=>{
+   if(video)return video.scrollIntoView({block:"center"});
+   const saved=read("progress",{})[entry.id];
+   start(Math.max(0,list.findIndex(file=>file.name===saved?.file)));
+ };
  draw();
 }
 
