@@ -21,6 +21,16 @@ function publicRatings(data){
    if(/^(100|\d{1,2})%$/.test(data.rtRating))item.rtRating=data.rtRating;
    if(/^(100|\d{1,2})\/100$/.test(data.metaRating))item.metaRating=data.metaRating;
  }
+ if(data.episodes && typeof data.episodes==="object"){
+   item.episodes={};
+   for(const [key,record] of Object.entries(data.episodes)){
+     if(!/^\d{1,3}x\d{1,4}$/.test(key))continue;
+     const pt=episodeNames.clean(record?.pt),en=episodeNames.clean(record?.en);
+     if(pt)item.episodes[key]={pt};
+     else if(en)item.episodes[key]={en,source:record.source==="tvmaze"?"tvmaze":"tmdb"};
+   }
+ }
+
  return item;
 }
 
