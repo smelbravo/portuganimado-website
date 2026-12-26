@@ -9,6 +9,8 @@ on:
       - catalog.js
       - movie-data.js
       - posters.js
+      - episodes.js
+      - scripts/episodes.mjs
       - scripts/ratings.mjs
       - .github/workflows/ratings.yml
 permissions:

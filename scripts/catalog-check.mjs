@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {changes} from "./publish.mjs";
 
 const scope=vm.createContext({window:{},structuredClone});
-for(const name of ["movie-data","ratings-base","ratings","posters","metadata","entries","catalog","archive","dubbing","sources"]){
+for(const name of ["movie-data","ratings-base","episodes","ratings","posters","metadata","entries","catalog","archive","dubbing","sources"]){
   vm.runInContext(readFileSync(new URL("../"+name+".js",import.meta.url),"utf8"),scope);
 }
 const evaluate=source=>vm.runInContext(source,scope);
@@ -42,3 +42,31 @@ for(const entry of featured){
 // As duas escolhas editoriais resistem às próximas atualizações automáticas.
 assert.equal(evaluate('posterRegions.url({imdb:"tt10241620",posterRank:0,localizedPoster:"/outra.jpg"})'),"https://image.tmdb.org/t/p/w500/6II4Mf9Bgzqr6G4i6WKrN0OBhJm.jpg");
 assert.equal(evaluate('posterRegions.url({imdb:"tt12354740",posterRank:0,localizedPoster:"/outra.jpg"})'),"https://image.tmdb.org/t/p/w500/3RF3n75HLIPtOaCZGqdt5OzkbFB.jpg");
+
+import {translatedEpisode,collectEpisodes} from "./episodes.mjs";
+const translations=[
+ {iso_639_1:"pt",iso_3166_1:"BR",data:{name:"Teste BR"}},
+ {iso_639_1:"en",iso_3166_1:"US",data:{name:"English title"}},
+ {iso_639_1:"pt",iso_3166_1:"PT",data:{name:"Episódio 7 - Título português"}}
+];
+assert.deepEqual(translatedEpisode({translations}),{pt:"Título português"});
+assert.deepEqual(translatedEpisode({translations:translations.slice(0,2)}),{en:"English title"});
+assert.equal(translatedEpisode({translations:[{iso_639_1:"en",iso_3166_1:"US",data:{name:"Episode 7"}}]}),null);
+const record={tmdbId:12};
+const requested=[];
+await collectEpisodes({imdb:"tt0077013",type:"series"},record,["T2.E07.mp4","S2E07.webm","trailer.mp4"],async(source,path)=>{
+ assert.equal(source,"tmdb");
+ requested.push(path);
+ return {translations};
+});
+assert.deepEqual(requested,["tv/12/season/2/episode/7/translations"]);
+assert.deepEqual(record.episodes,{"2x7":{pt:"Título português"}});
+const seriesEntry=evaluate("entries.find(e=>e.approved?.length>5)");
+const fileInfo=scope.episodeInfo({name:"S02E07.mp4"});
+const filmEntry=scope.filmFor(seriesEntry);
+const oldEpisodeData=filmEntry.episodes;
+filmEntry.episodes=record.episodes;
+assert.equal(scope.episodeLabel(fileInfo,seriesEntry),"T2 · Episódio 7 — Título português");
+assert.equal(scope.episodeLabel({...fileInfo,season:1},seriesEntry),"T1 · Episódio 7");
+filmEntry.episodes=oldEpisodeData;
+console.log("OK: títulos PT-PT, inglês, temporadas, ficheiros repetidos e títulos em falta.");

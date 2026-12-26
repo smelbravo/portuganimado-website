@@ -31,18 +31,15 @@ function installArchive(record) {
  filmData[id]={...film,overviewPT:record.description};
 }
 
-function episodeInfo(file) {
- const match=file.name.match(/(?:^|[^a-z0-9])(?:[st](\d+)[._ -]*)?e(\d+)(?!\d)/i);
- return {...file,season:match?Number(match[1]||1):0,number:match?Number(match[2]):null};
-}
+function episodeInfo(file){return episodeNames.info(file)}
 
 function episodeList(files) {
  return files.map(episodeInfo).sort((a,b)=>a.season-b.season || a.number-b.number ||
    a.name.localeCompare(b.name,"pt",{numeric:true}));
 }
 
-function episodeLabel(file) {
- return file.number===null?file.name:"T"+file.season+" · Episódio "+file.number;
+function episodeLabel(file,entry) {
+ return file.number===null?file.name:"T"+file.season+" · "+episodeNames.title(entry,file);
 }
 
 function listCount(files){return files.length===1?"1 vídeo":files.length+" vídeos"}
@@ -55,8 +52,26 @@ function mountEpisodes(entry) {
  host.querySelector("h2").textContent=entry.title;
  host.querySelector("p").textContent="Internet Archive · "+entry.lang+(entry.format==="Série"?" · "+listCount(entry.approved):"");
  host.querySelector(".stream-placeholder").after(grid);
+ if(entry.format==="Série"){
+   const credit=document.createElement("p");
+   credit.className="small episode-sources";
+   credit.innerHTML='Títulos dos episódios: <a href="https://www.themoviedb.org/" target="_blank" rel="noopener noreferrer">TMDB</a> · <a href="https://www.tvmaze.com/" target="_blank" rel="noopener noreferrer">TVmaze</a> · <a href="https://archive.org/details/'+encodeURIComponent(entry.id)+'" target="_blank" rel="noopener noreferrer">Internet Archive</a>';
+   grid.append(credit);
+ }
  const status=document.getElementById("streamStatus");
  let list=episodeList(entry.approved.map(name=>({name})));
+ const titleNodes=new Map();
+ host.refreshEpisodeNames=()=>{
+   for(const [file,{label,toggle}] of titleNodes){
+     label.textContent=episodeNames.title(entry,file);
+     toggle.setAttribute("aria-label","Visto · "+episodeLabel(file,entry));
+   }
+   if(video){
+     const current=episodeLabel(list[index],entry);
+     video.setAttribute("aria-label",entry.title+" · "+current);
+     if(!video.error && !video.paused)status.textContent=current;
+   }
+ };
  let index=0,season=list[0].season,video;
  grid.innerHTML=`<div class="episode-controls">
    <button class="secondary" data-prev>‹ Anterior</button>
@@ -81,6 +96,7 @@ function mountEpisodes(entry) {
    next.disabled=index===list.length-1;
    grid.hidden=list.length===1 && entry.format!=="Série";
    seasons.replaceChildren();
+   titleNodes.clear();
    cards.replaceChildren();
    for(const n of new Set(list.map(f=>f.season))){
      const tab=document.createElement("button");
@@ -95,7 +111,7 @@ function mountEpisodes(entry) {
      card.title=f.name;
      card.setAttribute("aria-pressed",i===index && !!video);
      const label=document.createElement("strong");
-     label.textContent=f.number===null?f.name:"Episódio "+f.number;
+     label.textContent=episodeNames.title(entry,f);
      const note=document.createElement("small");
      const duration=Number(f.length);
      note.textContent=(i===index && video?"▶ Em reprodução":"▶ Ver")+(duration>0?" · "+Math.round(duration/60)+" min":"");
@@ -104,7 +120,8 @@ function mountEpisodes(entry) {
      tile.className="episode-tile";
      const toggle=document.createElement("button");
      toggle.className="seen-toggle";
-     toggle.setAttribute("aria-label","Visto · "+episodeLabel(f));
+     titleNodes.set(f,{label,toggle});
+     toggle.setAttribute("aria-label","Visto · "+episodeLabel(f,entry));
      toggle.innerHTML=`<svg width="23" height="23" viewBox="0 0 24 24" fill="none"
        stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
        <g class="eye-closed">
@@ -157,9 +174,9 @@ function mountEpisodes(entry) {
    index=i;
    season=list[i].season;
    draw();
-   video.setAttribute("aria-label",entry.title+" · "+episodeLabel(list[i]));
+   video.setAttribute("aria-label",entry.title+" · "+episodeLabel(list[i],entry));
    video.src=A+"/download/"+encodeURIComponent(entry.id)+"/"+name.split("/").map(encodeURIComponent).join("/");
-   status.textContent=list.length===1?entry.title:episodeLabel(list[i]);
+   status.textContent=list.length===1?entry.title:episodeLabel(list[i],entry);
    video.play().catch(error=>{if(error.name==="NotAllowedError")status.textContent="Carrega no vídeo para iniciar a reprodução."});
    video.scrollIntoView({block:"nearest"});
  }

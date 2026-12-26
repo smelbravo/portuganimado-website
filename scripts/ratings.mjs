@@ -1,3 +1,4 @@
+import {collectEpisodes} from "./episodes.mjs";
 import "../posters.js";
 import {readFile,writeFile} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
@@ -38,10 +39,16 @@ export async function collect(film,get){
 }
 
 async function request(provider,path){
+  if(provider==="tvmaze"){
+    const response=await fetch("https://api.tvmaze.com/shows/"+path+"?embed=episodes",{signal:AbortSignal.timeout(12000),redirect:"error"});
+    if(!response.ok)return null;
+    return response.json();
+  }
   const url=provider==="tmdb"?new URL("https://api.themoviedb.org/3/"+path):
     new URL("https://www.omdbapi.com/?i="+path);
   url.searchParams.set(provider==="tmdb"?"api_key":"apikey",process.env[provider.toUpperCase()+"_API_KEY"].trim());
   const response=await fetch(url,{signal:AbortSignal.timeout(12000),redirect:"error"});
+  if(response.status===404 && path.endsWith("/translations"))return null;
   if(!response.ok)throw Error("Fornecedor indisponível");
   return response.json();
 }
@@ -57,6 +64,13 @@ async function update(){
   const base=await parse("movie-data.js","window.PA_MOVIE_DATA=");
   const catalog=await parse("catalog.js","window.archiveCatalog = ");
   for(const record of catalog)if(record.film)base.items[record.id]=record.film;
+  const filesByImdb=new Map();
+  for(const record of catalog){
+    const film=base.items[record.id];
+    if(film?.type!=="series" || !film.imdb)continue;
+    if(!filesByImdb.has(film.imdb))filesByImdb.set(film.imdb,[]);
+    filesByImdb.get(film.imdb).push(...record.files);
+  }
   const films=new Map(Object.values(base.items).filter(f=>f.imdb).map(f=>[f.imdb,f]));
   const snapshot={updated:new Date().toISOString().slice(0,10),items:{}};
   const counts={tmdb:0,omdb:0};
@@ -67,6 +81,8 @@ async function update(){
       if(result.status==="rejected")throw Error("Erro de "+provider+" para "+imdb+". A versão anterior mantém-se.");
       if(result.value){counts[provider]++;Object.assign(item,result.value)}
     }
+    const files=filesByImdb.get(imdb);
+    if(files)await collectEpisodes(film,item,files,request);
     snapshot.items[imdb]=item;
   }
   if(!counts.tmdb || !counts.omdb)throw Error("Uma das fontes não devolveu resultados.");
