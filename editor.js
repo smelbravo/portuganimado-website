@@ -12,14 +12,16 @@ function resetPreview(){
  field("rights").checked=false;
 }
 lookup.oninput=resetPreview;
-for(const item of window.archiveCatalog){
+window.archiveCatalog.forEach(installArchive);
+for(const item of entries.filter(e=>e.live)){
  const edit=document.createElement("button");
  edit.className="secondary";
  edit.textContent="Editar · "+item.title;
  edit.onclick=()=>{
    field("titleInput").value=item.title;
    field("linkInput").value="https://archive.org/details/"+item.id;
-   field("kind").value=item.film.type;
+   field("kind").value=item.format==="Série"?"series":"movie";
+   lookup.scrollIntoView();
    lookup.requestSubmit();
  };
  field("saved").append(edit);
@@ -28,6 +30,8 @@ for(const item of window.archiveCatalog){
 function showMatch(){
  const film=results[matches.value];
  field("summary").textContent=film ? [film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",film.overviewPT].filter(Boolean).join(" · ") : draft.description;
+ field("description").value=draft.description;
+ field("year").value=String(film?.releaseInfo||"").match(/^\d{4}/)?.[0]||"—";
  field("poster").src=film?.poster || "https://archive.org/services/img/"+draft.id;
 }
 matches.onchange=showMatch;
@@ -43,6 +47,8 @@ lookup.onsubmit=async event=>{
    if(!title) throw Error("Indica o título.");
    const type=field("kind").value;
    const previous=window.archiveCatalog.find(item=>item.id===id)||null;
+   const base=entries.find(e=>e.id===id);
+   const current=base && filmFor(base);
    const search="https://v3-cinemeta.strem.io/catalog/"+type+"/top/search="+encodeURIComponent(title)+".json";
    const [item,data]=await Promise.all([
      requestJSON("https://archive.org/metadata/"+id),
@@ -57,11 +63,11 @@ lookup.onsubmit=async event=>{
      poster:/^https:\/\/images\.metahub\.space\//.test(m.poster)?m.poster:"",
      genres:Array.isArray(m.genres)?m.genres.map(String):[]
    }));
-   if(previous?.film.imdb && previous.film.type===type) results.unshift(previous.film);
+   if(current?.imdb && current.type===type) results.unshift(current);
    matches.replaceChildren(new Option("Usar apenas dados do Archive",""));
    results.forEach((film,i)=>matches.add(new Option([film.name,film.releaseInfo,film.imdb].filter(Boolean).join(" · "),i)));
    const exact=results.filter(f=>f.name?.toLowerCase()===title.toLowerCase());
-   if(previous?.film.imdb && previous.film.type===type) matches.value="0";
+   if(current?.imdb && current.type===type) matches.value="0";
    else if(exact.length===1) matches.value=String(results.indexOf(exact[0]));
    const videos=publicVideos(item);
    field("license").textContent="Licença indicada pelo Archive · "+(item.metadata.licenseurl||"por confirmar");
@@ -77,7 +83,9 @@ lookup.onsubmit=async event=>{
      field("videos").append(label);
    }
    if(!videos.length)field("videos").textContent="Sem vídeos públicos MP4, WebM ou OGV. Podes guardar a ficha.";
+   draft.description=base?filmDescription(base):draft.description;
    showMatch();
+   if(base) field("year").value=base.year;
    preview.hidden=false;
    message.textContent=matches.value===""?"Confirma a correspondência ou guarda só com dados do Archive.":"Confirma o título e o ano antes de guardar.";
  } catch(error){message.textContent="Não foi possível gerar a ficha. "+error.message}
@@ -86,14 +94,20 @@ lookup.onsubmit=async event=>{
 field("save").onclick=async()=>{
  const button=field("save");
  const film=results[matches.value]||{type:field("kind").value};
+ if(!field("rights").checked && draft.previous?.files.length && document.querySelector("#videos input:checked")){message.textContent="Confirma a autorização para manter a reprodução ou desmarca os vídeos.";return}
  const files=field("rights").checked?Array.from(document.querySelectorAll("#videos input:checked"),input=>input.value):[];
- const year=String(film.releaseInfo||"").match(/^\d{4}/)?.[0]||"—";
+ const year=field("year").value;
+ draft.description=field("description").value;
  button.disabled=true;
  try{
    const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
      body:JSON.stringify({...draft,film,files,year})});
    if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor.");
    if(!response.ok)throw Error("Abre o editor local através de npm start.");
+   const record={id:draft.id,title:draft.title,year,description:draft.description,film,files};
+   if(draft.previous) Object.assign(draft.previous,record);
+   else window.archiveCatalog.push(record);
+   installArchive(record);
    message.textContent=files.length?"Ficha guardada com reprodução. ":"Ficha guardada sem reprodução. ";
    const link=document.createElement("a");
    link.href="./#titulo/"+encodeURIComponent(draft.id);

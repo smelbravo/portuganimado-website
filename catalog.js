@@ -1,1 +1,190 @@
-window.archiveCatalog = [];
+window.archiveCatalog = [
+  {
+    "id": "asterix-o-dominio-dos-deuses-2014-pt-pt-720p",
+    "files": [
+      "Asterix.Le.Domaine.Des.Dieux.2014.PORTUGUESE.720p.BRRip.x264-nTHD.mp4"
+    ]
+  },
+  {
+    "id": "bolt-2008-pt-pt-720p",
+    "files": [
+      "Bolt.2008.PORTUGUESE.720p.BDRiP.x264-nTHD.mp4"
+    ]
+  },
+  {
+    "id": "dartacao-e-os-tres-moscaoteiros-2021-pt-pt",
+    "files": [
+      "Dartacão e os Três Moscãoteiros O Filme.mp4"
+    ]
+  },
+  {
+    "id": "Homem-Aranha-1994-pt-pt",
+    "files": [
+      "[Master-Killer]_Spider-Man_S1E01_-_A_Noite_do_Lagarto_[C1449BBE].mp4",
+      "[Master-Killer]_Spider-Man_S1E02_-_Os_Assassinsos_da_Aranha_[D4672C36].mp4",
+      "[Master-Killer]_Spider-Man_S1E03_-_O_Regresso_dos_Assassinos_da_Aranha_[F230B0AF].mp4",
+      "[Master-Killer]_Spider-Man_S1E04_-_A_Ameaça_do_Mistério_[72B696B5].mp4",
+      "[Master-Killer]_Spider-Man_S1E05_-_Dr._Octopus_Armado_e_Perigoso_[F047BF16].mp4",
+      "[Master-Killer]_Spider-Man_S1E06_-_A_Ferroada_do_Escorpião_[7FA67A3B].mp4",
+      "[Master-Killer]_Spider-Man_S1E07_-_Kraven_o_Caçador_[0A0E6B30].mp4",
+      "[Master-Killer]_Spider-Man_S1E08_-_O_Fato_Estranho_-_Parte_1_[FCFB0074].mp4",
+      "[Master-Killer]_Spider-Man_S1E09_-_O_Fato_Estranho_-_Parte_2_[812F3461].mp4",
+      "[Master-Killer]_Spider-Man_S1E10_-_O_Fato_Estranho_-_Parte_3_[EA2ECB74].mp4",
+      "[Master-Killer]_Spider-Man_S1E11_-_O_Hobgoblin_-_Parte_1_[CB43C8FB].mp4",
+      "[Master-Killer]_Spider-Man_S1E12_-_O_Hobgoblin_-_Parte_2_[D760DB60].mp4",
+      "[Master-Killer]_Spider-Man_S1E13_-_O_Dia_do_Camaleão_[55D89B57].mp4",
+      "[Master-Killer]_Spider-Man_S2E01_-_Os_Seis_Traiçoeiros_[43804661].mp4",
+      "[Master-Killer]_Spider-Man_S2E02_-_A_Batalha_dos_Seis_Traiçoeiros_[1130AB51].mp4",
+      "[Master-Killer]_Spider-Man_S2E03_-_O_Homem_Hydro_[D8A003C8].mp4",
+      "[Master-Killer]_Spider-Man_S2E04_-_A_Agenda_Mutante_[024E08B5].mp4",
+      "[Master-Killer]_Spider-Man_S2E05_-_A_Vingança_dos_Mutantes_[8BBDF8FE].mp4",
+      "[Master-Killer]_Spider-Man_S2E06_-_Morbius_[259858B8].mp4",
+      "[Master-Killer]_Spider-Man_S2E07_-_O_Aparecimento_do_Punisher_[0015D5C4].mp4",
+      "[Master-Killer]_Spider-Man_S2E08_-_Confronto_de_Caçadores_[BD8B5AF2].mp4",
+      "[Master-Killer]_Spider-Man_S2E09_-_Blade,_o_Caçador_de_Vampiros_[3AFECFE0].mp4",
+      "[Master-Killer]_Spider-Man_S2E10_-_O_Vampiro_Imortal_[D5BA57D0].mp4",
+      "[Master-Killer]_Spider-Man_S2E11_-_A_Placa_do_Tempo_[2FACA146].mp4",
+      "[Master-Killer]_Spider-Man_S2E12_-_Estados_do_Tempo_[99427643].mp4",
+      "[Master-Killer]_Spider-Man_S2E13_-_O_Grito_do_Vulture_[F247FE94].mp4",
+      "[Master-Killer]_Spider-Man_S2E14_-_O_Pesadelo_Final_[A91B0DA1].mp4",
+      "[Master-Killer]_Spider-Man_S3E01_-_O_Doutor_Estranho_[DE2F1B18].mp4",
+      "[Master-Killer]_Spider-Man_S3E02_-_Pede_Um_Desejo_[BFB15A2B].mp4",
+      "[Master-Killer]_Spider-Man_S3E03_-_O_Ataque_do_Octobot_[C1C61133].mp4",
+      "[Master-Killer]_Spider-Man_S3E04_-_O_Aparecimento_do_Green_Goblin_[9C8BDF9C].mp4",
+      "[Master-Killer]_Spider-Man_S3E05_-_Corrida_de_Foguetes_[9613523E].mp4",
+      "[Master-Killer]_Spider-Man_S3E06_-_Tramado_[B83EF962].mp4",
+      "[Master-Killer]_Spider-Man_S3E07_-_O_Homem_Sem_Medo_[6037FADF].mp4",
+      "[Master-Killer]_Spider-Man_S3E08_-_O_Novo_Assassino_[7FCFD8F5].mp4",
+      "[Master-Killer]_Spider-Man_S3E09_-_Tombstone_[D6A2C6BB].mp4",
+      "[Master-Killer]_Spider-Man_S3E10_-_O_Regresso_de_Venom_[28937854].mp4",
+      "[Master-Killer]_Spider-Man_S3E11_-_Carnage_[31F58E9D].mp4",
+      "[Master-Killer]_Spider-Man_S3E12_-_O_Spot_[2ADFB39C].mp4",
+      "[Master-Killer]_Spider-Man_S3E13_-_A_Guerra_dos_Goblins_[46E65E0F].mp4",
+      "[Master-Killer]_Spider-Man_S3E14_-_Ponto de Viragem_[44D429C1].mp4",
+      "[Master-Killer]_Spider-Man_S4E01_O_Acusado_[396DCDC1].mp4",
+      "[Master-Killer]_Spider-Man_S4E02_O_Gato_[32CC220A].mp4",
+      "[Master-Killer]_Spider-Man_S4E03_A_Gata_Negra_[E736CE5A].mp4",
+      "[Master-Killer]_Spider-Man_S4E04_O_Regresso_de_Kraven_[46AE2710].mp4",
+      "[Master-Killer]_Spider-Man_S4E05_Parceiros_[AD8A1D2B].mp4",
+      "[Master-Killer]_Spider-Man_S4E06_O_Regresso_do_Morbius_[0B99FE83].mp4",
+      "[Master-Killer]_Spider-Man_S4E07_A_Mãe_dos_Vampiros_ [EDBF39B1].mp4",
+      "[Master-Killer]_Spider-Man_S4E08_O_Regresso_do_Doende_Verde_[E829A744].mp4",
+      "[Master-Killer]_Spider-Man_S4E09_A Visita_Inesperada_[73A73BFD].mp4",
+      "[Master-Killer]_Spider-Man_S4E10_O_Rei_Lagarto_[9C764561].mp4",
+      "[Master-Killer]_Spider-Man_S4E11_O_Predador_[2638A01C].mp4",
+      "[Master-Killer]_Spider-Man_S5E01_O_Casamento_ [6D8DE30C].mp4",
+      "[Master-Killer]_Spider-Man_S5E02_Os_Seis_Guerreiros_Esquecidos_[BACB0BE7].mp4"
+    ]
+  },
+  {
+    "id": "kubo-e-as-duas-cordas-2016-pt-pt",
+    "files": [
+      "Kubo.And.The.Two.Strings.2016.PORTUGUESE.720p.BDRiP.x264-nTHD.mp4"
+    ]
+  },
+  {
+    "id": "medabots-1999-temporadas-1-e-2-pt-pt",
+    "files": [
+      "Medabots.S01E01.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E02.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E03.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E04.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E05.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E06.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E07.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E08.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E09.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E10.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E11.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E12.DVDRip.x264-n3Anime.mp4",
+      "Medabots.S01E13.DVDRip.x264-n3Anime.mp4"
+    ]
+  },
+  {
+    "id": "megaman-nt-warrior-2002-temporada-1-pt-pt",
+    "files": [
+      "[CESM].Megaman.NT.Warrior.T1.E01.(2011-12-04).[2DC84A0C].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E02.(2011-08-02).[298F8D53].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E03.(2011-08-03).[02971D03].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E04.(2011-08-04).[B87C8520].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E05.(2011-08-05).[62667572].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E06.(2011-08-08).[26D79D5E].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E07.(2011-08-09).[3E1AB45F].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E08.(2011-08-10).[17C1F5C5].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E09.(2011-08-11).[C3C6D0F5].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E10.(2011-08-12).[3CD0C2B1].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E11.(2011-08-15).[713894C7].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E12.(2011-08-16).[67492610].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E13.(2011-08-17).[CF5297E9].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E14.(2011-08-18).[318667BE].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E15.(2011-08-19).[DA92ACEE].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E16.(2011-08-22).[A7DDC475].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E17.(2011-08-23).[6F40CF88].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E18.(2011-08-24).[DB76D563].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E19.(2011-08-25).[E001D495].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E20.(2011-08-26).[96B5E799].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E21.(2011-08-29).[B20358B9].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E22.(2011-08-30).[10CB5D1B].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E23.(2011-08-31).[B37E891B].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E24.(2011-09-01).[72C33B98].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E25.(2011-09-02).[5B217E16].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E26.(2011-09-05).[87B42C61].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E27.(2011-09-06).[A36EB4FC].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E28.(2011-09-07).[8D735911].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E29.(2011-09-08).[D108EDA4].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E30.(2011-09-09).[E3EECD55].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E31.(2011-09-12).[3201FE9C].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E32.(2011-09-13).[9E41A4F2].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E33.(2011-09-14).[EAEFF049].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E34.(2011-09-15).[01AC384C].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E35.(2011-09-16).[8CE4262D].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E36.(2011-09-19).[A843266C].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E37.(2011-09-20).[C554A1FF].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E38.(2011-09-21).[8FA61EB3].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E39.(2012-01-20).[4065626C].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E40.(2011-09-23).[DA1BD360].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E41.(2012-01-22).[72E3B002].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E42.(2012-03-08).[3B37688E].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E43.(2012-01-24).[E9B586C9].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E44.(2012-01-25).[EC4A97E5].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E45.(2012-01-26).[AD0F3D00].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E46.(2012-01-27).[C5A67903].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E47.(2012-01-28).[A0BC078A].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E48.(2011-10-06).[DA02A2EC].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E49.(2011-10-07).[9B703A75].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E50.(2011-10-10).[C38AC215].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E51.(2011-10-11).[FBF7C090].mp4",
+      "[CESM].Megaman.NT.Warrior.T1.E52.(2011-10-12).[4AFB6F32].mp4"
+    ]
+  },
+  {
+    "id": "os-smurfs-2011-pt-pt-720p",
+    "files": [
+      "The.Smurfs.2011.PORTUGUESE.720p.BDRiP.x264-nTHD.mp4"
+    ]
+  },
+  {
+    "id": "rango-2011-pt-pt-720p",
+    "files": [
+      "Rango.2011.PORTUGUESE.720p.BRRip.x264.AAC-nTHD.mp4"
+    ]
+  },
+  {
+    "id": "ratatui-ratatouille-2007-pt-pt-720p",
+    "files": [
+      "Ratatouille.2007.PORTUGUESE.720p.BRRip.x264-nTHD.mp4"
+    ]
+  },
+  {
+    "id": "tintin-e-o-templo-do-sol-1969-pt-pt",
+    "files": [
+      "Tintin e o Templo do Sol (1969) [TVRip] [Danno] [57C69C65].mp4"
+    ]
+  },
+  {
+    "id": "tintin-o-caso-girassol-pt-pt",
+    "files": [
+      "Tintin - O Caso Girassol [TVRip] [Danno] [ED4CF3AF].mp4"
+    ]
+  }
+];
