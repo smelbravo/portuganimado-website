@@ -38,3 +38,7 @@ for(const entry of featured){
  const selected=evaluate("filmPoster("+JSON.stringify({id:entry.id})+")");
  assert.ok(selected && !selected.includes("undefined"),entry.title);
 }
+
+// As duas escolhas editoriais resistem às próximas atualizações automáticas.
+assert.equal(evaluate('posterRegions.url({imdb:"tt10241620",posterRank:0,localizedPoster:"/outra.jpg"})'),"https://image.tmdb.org/t/p/w500/6II4Mf9Bgzqr6G4i6WKrN0OBhJm.jpg");
+assert.equal(evaluate('posterRegions.url({imdb:"tt12354740",posterRank:0,localizedPoster:"/outra.jpg"})'),"https://image.tmdb.org/t/p/w500/3RF3n75HLIPtOaCZGqdt5OzkbFB.jpg");

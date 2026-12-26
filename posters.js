@@ -48,7 +48,13 @@ globalThis.posterRegions=(()=>{
     "source": "https://wikidobragens.fandom.com/pt/wiki/Campe%C3%B5es:_Oliver_e_Benji_-_Desafio_Europeu"
   }
 };
+ // Edições japonesas escolhidas expressamente para os dois filmes de Doraemon.
+ const originalTMDB={
+  "tt10241620": "https://image.tmdb.org/t/p/w500/6II4Mf9Bgzqr6G4i6WKrN0OBhJm.jpg",
+  "tt12354740": "https://image.tmdb.org/t/p/w500/3RF3n75HLIPtOaCZGqdt5OzkbFB.jpg"
+};
  function url(film){
+   if(originalTMDB[film.imdb])return originalTMDB[film.imdb];
    const regional=verified[film.imdb];
    if(regional && film.posterRank!==0 && !film.ptPoster)return regional.image;
    if(film.ptPoster && film.posterRank!==0)return film.ptPoster;
@@ -56,6 +62,7 @@ globalThis.posterRegions=(()=>{
    return film.localizedPoster||film.ptPoster||film.localPoster||film.poster||"";
  }
  function credit(film){
+   if(originalTMDB[film.imdb])return {name:"TMDB",url:"https://www.themoviedb.org/"};
    const image=verified[film.imdb];
    if(regionalTMDB[film.imdb] && url(film)===regionalTMDB[film.imdb])return {name:"TMDB",url:"https://www.themoviedb.org/"};
    if(image && image.image===url(film))return {name:"Wiki Dobragens Portuguesas",url:image.source};
