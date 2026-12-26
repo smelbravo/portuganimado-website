@@ -4,9 +4,9 @@ import vm from 'node:vm';
 import { fileURLToPath } from 'node:url';
 import { spawnSync } from 'node:child_process';
 const root=path.resolve(path.dirname(fileURLToPath(import.meta.url)),'..');
-const files=['index.html','editor.html','app.js','dubbing.js','sources.js','ratings-base.js','episodes.js','ratings.js','entries.js','archive.js','catalog.js','editor.js','posters.js','metadata.js','movie-data.js','style.css','hero.png','portuganimado-logo.png','.nojekyll'];
+const files=['index.html','editor.html','app.js','dubbing.js','sources.js','ratings-base.js','episodes.js','ratings.js','entries.js','archive.js','catalog.js','episode-editor.js','editor.js','posters.js','metadata.js','movie-data.js','style.css','hero.png','portuganimado-logo.png','.nojekyll'];
 for(const name of files){if(!fs.existsSync(path.join(root,name)))throw Error('Ficheiro em falta: '+name);}
-for(const name of ['scripts/episodes.mjs','scripts/ratings.mjs','scripts/studio.mjs','scripts/serve.mjs','scripts/publish.mjs','scripts/catalog.mjs','app.js','dubbing.js','sources.js','ratings-base.js','episodes.js','ratings.js','entries.js','archive.js','catalog.js','editor.js','posters.js','metadata.js','movie-data.js']){
+for(const name of ['scripts/episodes.mjs','scripts/ratings.mjs','scripts/studio.mjs','scripts/serve.mjs','scripts/publish.mjs','scripts/catalog.mjs','app.js','dubbing.js','sources.js','ratings-base.js','episodes.js','ratings.js','entries.js','archive.js','catalog.js','episode-editor.js','editor.js','posters.js','metadata.js','movie-data.js']){
   const r=spawnSync(process.execPath,['--check',path.join(root,name)],{stdio:'inherit'});
   if(r.status!==0)throw Error('Erro de sintaxe: '+name);
 }

@@ -28,7 +28,12 @@ function addEditButton(item){
    lookup.scrollIntoView();
    lookup.requestSubmit();
  };
- field("saved").append(edit);
+ const group=document.createElement("div");
+ group.className="saved-record";
+ group.dataset.id=item.id;
+ group.append(edit);
+ field("saved").append(group);
+ updateEpisodeShortcut(group,item);
 }
 
 function showMatch(){
@@ -46,6 +51,13 @@ function showMatch(){
  image.src=posterRegions.url(film||{}) || "https://archive.org/services/img/"+draft.id;
 }
 matches.onchange=showMatch;
+field("videos").onchange=updateDraftTitles;
+field("editDraftTitles").onclick=()=>{
+ const film=results[matches.value]||{type:"series"};
+ const files=selectedVideos();
+ const record={id:draft.id,title:draft.title,files,episodeTitles:draft.episodeTitles??draft.previous?.episodeTitles};
+ openEpisodeEditor(record,film,true);
+};
 
 lookup.onsubmit=async event=>{
  event.preventDefault();
@@ -98,6 +110,7 @@ lookup.onsubmit=async event=>{
    showMatch();
    if(base) field("year").value=base.year;
    preview.hidden=false;
+   updateDraftTitles();
    message.textContent=matches.value===""?"Confirma a correspondência ou guarda só com dados do Archive.":"Confirma o título e o ano antes de guardar.";
  } catch(error){message.textContent="Não foi possível gerar a ficha. "+error.message}
 };
@@ -107,21 +120,30 @@ field("save").onclick=async()=>{
  const film=results[matches.value]||{type:field("kind").value};
  if(!field("rights").checked && draft.previous?.files.length && document.querySelector("#videos input:checked")){message.textContent="Confirma a autorização para manter a reprodução ou desmarca os vídeos.";return}
  const files=field("rights").checked?Array.from(document.querySelectorAll("#videos input:checked"),input=>input.value):[];
+ const allTitles=draft.episodeTitles??draft.previous?.episodeTitles??{};
+ const episodeTitles=titlesForFiles(allTitles,files);
+ const removed=Object.keys(allTitles).length-Object.keys(episodeTitles).length;
+ if(removed && !confirm("Os vídeos removidos têm "+removed+" títulos personalizados. Guardar a ficha sem esses títulos?"))return;
  const year=field("year").value.trim();
  if(!field("year").reportValidity() || !year){message.textContent="Indica um ano válido.";return}
  draft.description=field("description").value;
  button.disabled=true;
  try{
    const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({...draft,film,files,year})});
+     body:JSON.stringify({...draft,film,files,year,episodeTitles})});
    if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor.");
    if(!response.ok)throw Error("Abre o editor local através de npm start.");
-   const record={...draft.previous,id:draft.id,title:draft.title,year,description:draft.description,film,files};
+   const record=await response.json();
+   if(draft.previous)delete draft.previous.episodeTitles;
    if(draft.previous) Object.assign(draft.previous,record);
    else window.archiveCatalog.push(record);
    installArchive(record);
+   applyRatings(filmFor(record));
    const savedButton=Array.from(field("saved").children).find(button=>button.dataset.id===record.id);
-   if(savedButton) savedButton.textContent="Editar · "+record.title;
+   if(savedButton){
+     savedButton.querySelector("button").textContent="Editar · "+record.title;
+     updateEpisodeShortcut(savedButton,entries.find(e=>e.id===record.id));
+   }
    else addEditButton(entries.find(e=>e.id===record.id));
    message.textContent=files.length?"Ficha guardada com reprodução. ":"Ficha guardada sem reprodução. ";
    const link=document.createElement("a");
@@ -168,7 +190,7 @@ async function syncCatalog(action){
      publication.textContent=data.items.length?"Confirma os títulos e o número de vídeos.":"O catálogo está sincronizado.";
      for(const item of data.items){
        const row=document.createElement("li");
-       row.textContent=item.action+" · "+item.title+" · "+item.was+" → "+item.videos+" vídeos";
+       row.textContent=item.action+" · "+item.title+(item.action==="Títulos"?"":" · "+item.was+" → "+item.videos+" vídeos")+(item.titles?" · "+item.titles+(item.titles===1?" título alterado":" títulos alterados"):"");
        field("changes").append(row);
      }
      publishButton.hidden=!data.items.length && !data.pending;

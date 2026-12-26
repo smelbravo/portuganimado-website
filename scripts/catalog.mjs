@@ -1,4 +1,13 @@
-import fs from 'node:fs/promises';
+import fs from "node:fs/promises";
+import "../episodes.js";
+
+export function withEpisodeTitles(record,titles){
+  const values=globalThis.episodeNames.validate(titles,record.files);
+  const updated={...record};
+  if(Object.keys(values).length)updated.episodeTitles=values;
+  else delete updated.episodeTitles;
+  return updated;
+}
 
 const file = new URL('../catalog.js',import.meta.url);
 const prefix = 'window.archiveCatalog = ';
@@ -18,23 +27,31 @@ export async function save(req,res,port) {
       body+=chunk;
       if(body.length>500000) throw Error();
     }
-    const {id,title,year,description,film,files,previous}=JSON.parse(body);
-    if(!/^[\w][\w.-]{0,99}$/.test(id) || typeof title!=='string' || !title.trim() ||
-       typeof description!=='string' || !/^\d{4}$|^—$/.test(year) ||
-       !Array.isArray(files) || !files.every(x=>typeof x==='string' && /\.(mp4|webm|ogv)$/i.test(x))) throw Error();
+    const {id,title,year,description,film,files,previous,episodeTitles,action}=JSON.parse(body);
+    if(!/^[\w][\w.-]{0,99}$/.test(id))throw Error();
     const source=(await fs.readFile(file,'utf8')).trim();
     if(!source.startsWith(prefix)) throw Error();
     const items=JSON.parse(source.slice(prefix.length,-1));
     const index=items.findIndex(x=>x.id===id);
     if(JSON.stringify(items[index]??null)!==JSON.stringify(previous)) return res.writeHead(409).end();
-    const record={...items[index],id,title,year,description,film,files};
+    let record;
+    if(action==="episodeTitles"){
+      if(index<0)throw Error();
+      record=withEpisodeTitles(items[index],episodeTitles);
+    }else{
+      if(action!==undefined)throw Error();
+      if(typeof title!=='string' || !title.trim() ||
+         typeof description!=='string' || !/^\d{4}$|^—$/.test(year) ||
+         !Array.isArray(files) || !files.every(x=>typeof x==='string' && /\.(mp4|webm|ogv)$/i.test(x))) throw Error();
+      record=withEpisodeTitles({...items[index],id,title,year,description,film,files},episodeTitles??items[index]?.episodeTitles??{});
+    }
     if(index<0) items.unshift(record);
     else items[index]=record;
     const temp=new URL('../.catalog-writing',import.meta.url);
     await fs.writeFile(temp,prefix+JSON.stringify(items,null,2)+';\n',{flag:'wx'});
     try {await fs.rename(temp,file)}
     catch(error){await fs.unlink(temp);throw error}
-    res.writeHead(200).end();
+    res.writeHead(200,{"Content-Type":"application/json"}).end(JSON.stringify(record));
   } catch {res.writeHead(400).end()}
   finally {busy=false}
 }
