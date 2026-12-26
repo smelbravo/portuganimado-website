@@ -41,12 +41,14 @@ jobs:
           gh auth setup-git
           git config user.name "github-actions[bot]"
           git config user.email "41898282+github-actions[bot]@users.noreply.github.com"
+          mv ratings.json "$RUNNER_TEMP/ratings.json"
           if git ls-remote --exit-code origin refs/heads/metadata >/dev/null; then
             git fetch --depth=1 origin refs/heads/metadata
             git switch -c metadata FETCH_HEAD
           else
             git switch --orphan metadata
           fi
+          cp "$RUNNER_TEMP/ratings.json" ratings.json
           git add -- ratings.json
           if ! git diff --cached --quiet; then
             git commit -m "Atualizar classificações públicas"
