@@ -179,7 +179,22 @@ window.archiveCatalog = [
       "Medabots.S01E11.DVDRip.x264-n3Anime.mp4",
       "Medabots.S01E12.DVDRip.x264-n3Anime.mp4",
       "Medabots.S01E13.DVDRip.x264-n3Anime.mp4"
-    ]
+    ],
+    "episodeTitles": {
+      "1x1": "Mordido por Metabee",
+      "1x2": "O Regresso dos Screw",
+      "1x3": "Prisioneiro do Medo",
+      "1x4": "O Medalutador Lendário",
+      "1x5": "O Velho Lobo do Mar e o Monstro",
+      "1x6": "O Robô Fantasma",
+      "1x7": "Em Gratidão do Cyandog",
+      "1x8": "Pelo Melhor e pelo Pior (1.ª Parte)",
+      "1x9": "Pelo Melhor e pelo Pior (2.ª Parte)",
+      "1x10": "O Medabot Misterioso",
+      "1x11": "Phantom Renegade é Desmascarado",
+      "1x12": "Adeus Medabots",
+      "1x13": "Os Rubber-Robots Voltam à Ação"
+    }
   },
   {
     "id": "megaman-nt-warrior-2002-temporada-1-pt-pt",
