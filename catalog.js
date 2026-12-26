@@ -52,7 +52,33 @@ window.archiveCatalog = [
       "Conan.o.Rapaz.do.Futuro.E26.PORTUGUESE.DVDRip.XviD-NANT.mp4"
     ],
     "category": "Anime",
-    "language": "PT-PT"
+    "language": "PT-PT",
+    "episodeTitles": {
+      "1x1": "A Ilha Perdida",
+      "1x2": "A Partida",
+      "1x3": "3. O Primeiro Amigo",
+      "1x4": "O Barracuda",
+      "1x5": "Indústria",
+      "1x6": "6. A Traição de Dyce",
+      "1x7": "Perseguição",
+      "1x8": "Fuga",
+      "1x9": "O Misterioso Patch",
+      "1x11": "Libertação",
+      "1x12": "O Núcleo",
+      "1x14": "Um Dia em High Harbor",
+      "1x15": "Terrenos Baldios",
+      "1x16": "Nossa Casa de Campo",
+      "1x17": "A Batalha",
+      "1x18": "A Lancha Torpedeira",
+      "1x19": "O Grande Tsunami",
+      "1x20": "Regresso a Indústria",
+      "1x21": "Os Habitantes Subterrâneos",
+      "1x22": "Salvamento",
+      "1x23": "A Torre Solar",
+      "1x24": "Giganto",
+      "1x25": "O Fim de Indústria",
+      "1x26": "O Grande Círculo"
+    }
   },
   {
     "id": "asterix-o-dominio-dos-deuses-2014-pt-pt-720p",
