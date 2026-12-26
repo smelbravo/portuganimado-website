@@ -50,3 +50,9 @@ O TMDB (pt-PT) e OMDb (IMDb, Rotten Tomatoes, Metacritic) podem ser configurados
 O player HTML5 integra a API do Internet Archive e permite streaming da amostra cinematográfica muda em domínio público Fred Ott Sneeze (1894). A lista de ficheiros/episódios dos títulos restantes é informação de inventário; a reprodução comercial continua por validar. Nenhum vídeo foi copiado para este repositório.
 
 O protótipo não é afiliado ao Canal Portuganimado; o site Wix original permanece intacto. A imagem do logótipo é referência do site original. A ilustração da página inicial foi criada para este protótipo. Não é atribuída uma licença genérica de redistribuição aos cartazes/logótipos de terceiros.
+
+## Editor local do Internet Archive
+
+Executa npm start e abre http://127.0.0.1:8080/editor.html. Introduz o nome e o link de detalhes, escolhe Série se necessário e gera a ficha. Confirma o ano e o ID IMDb ou escolhe apenas os dados do Archive. Se a pesquisa falhar, experimenta o título original. Para reprodução, seleciona os ficheiros autorizados e confirma os direitos antes de guardar. Revê a seleção ao editar uma ficha. Sem confirmação, a ficha fica apenas para consulta.
+
+O editor grava catalog.js. Testa com npm test e publica as alterações por Pull Request. No GitHub Pages o catálogo é apenas de leitura. As classificações e imagens dependem das fontes externas. O leitor usa os nomes aprovados e verifica novamente a lista pública ao abrir a ficha. Não há transcodificação local.

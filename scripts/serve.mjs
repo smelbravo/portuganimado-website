@@ -1,3 +1,4 @@
+import { save } from './catalog.mjs';
 import http from 'node:http';
 import fs from 'node:fs/promises';
 import path from 'node:path';
@@ -6,6 +7,7 @@ const root = path.resolve(path.dirname(fileURLToPath(import.meta.url)), '..');
 const port = Number(process.env.PORT || 8080);
 const mime = { '.html':'text/html; charset=utf-8','.css':'text/css; charset=utf-8','.js':'text/javascript; charset=utf-8','.png':'image/png','.jpg':'image/jpeg','.webp':'image/webp','.json':'application/json','.svg':'image/svg+xml','.ico':'image/x-icon' };
 http.createServer(async (req,res)=>{
+  if(req.method!=="GET" && req.method!=="HEAD") return save(req,res,port);
   try {
     let pathname=decodeURIComponent(new URL(req.url,'http://localhost').pathname);
     if(pathname==='/'||pathname.endsWith('/'))pathname+='index.html';
