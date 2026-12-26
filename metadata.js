@@ -40,7 +40,7 @@ async function refreshFilm(e){
   const results=await Promise.allSettled([
     requestJSON("https://v3-cinemeta.strem.io/meta/"+f.type+"/"+f.imdb+".json").then(j=>{
       let m=j.meta;if(!m||m.id!==f.imdb&&m.imdb_id!==f.imdb)return;
-      if(Number(m.imdbRating)>0&&Number(m.imdbRating)<=10)f.imdbRating=String(m.imdbRating);
+      if(!f.omdb&&Number(m.imdbRating)>0&&Number(m.imdbRating)<=10)f.imdbRating=String(m.imdbRating);
       for(const k of ["name","releaseInfo","genres","director","cast"])if(m[k]&&!f[k])f[k]=m[k];
       if(!f.poster&&/^https:\/\/images\.metahub\.space\//.test(m.poster||""))f.poster=m.poster;
       f.live=true;

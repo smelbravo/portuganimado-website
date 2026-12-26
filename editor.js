@@ -31,11 +31,11 @@ function addEditButton(item){
 }
 
 function showMatch(){
- const film=results[matches.value];
- field("summary").textContent=film ? [film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",film.overviewPT].filter(Boolean).join(" · ") : draft.description;
+ const film=results[matches.value] && applyRatings({...results[matches.value]});
+ field("summary").textContent=film ? [film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",film.tmdbRating?"TMDB "+film.tmdbRating+"/10":"",film.rtRating?"Rotten Tomatoes "+film.rtRating:"",film.metaRating?"Metacritic "+film.metaRating:"",film.overviewPT].filter(Boolean).join(" · ") : draft.description;
  field("description").value=draft.description;
  field("year").value=String(film?.releaseInfo||"").match(/^\d{4}/)?.[0]||"—";
- field("poster").src=film?.poster || "https://archive.org/services/img/"+draft.id;
+ field("poster").src=film?.localizedPoster || film?.poster || "https://archive.org/services/img/"+draft.id;
 }
 matches.onchange=showMatch;
 
@@ -180,3 +180,12 @@ review.onclick=()=>syncCatalog("preview");
 publishButton.onclick=()=>{
  if(confirm("Publicar as alterações revistas no site público?"))syncCatalog("publish");
 };
+
+loadRatings().then(ready=>{
+ if(!ready || preview.hidden)return;
+ const film=applyRatings(results[matches.value]);
+ if(!film)return;
+ const ratings=[film.tmdbRating?"TMDB "+film.tmdbRating+"/10":"",film.rtRating?"Rotten Tomatoes "+film.rtRating:"",film.metaRating?"Metacritic "+film.metaRating:""].filter(Boolean);
+ if(ratings.length)field("summary").textContent=[film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",...ratings].filter(Boolean).join(" · ");
+ if(film.localizedPoster)field("poster").src=film.localizedPoster;
+});

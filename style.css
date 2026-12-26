@@ -81,6 +81,8 @@ footer .brand-logo{width:36px;height:36px;border-radius:9px}
 
 .episode-tile{display:grid;grid-template-rows:1fr auto;border-radius:14px;background:#9380bd0f}
 .episode-tile button:first-child{border-radius:14px 14px 0 0}
-.episode-grid .seen-toggle{font-size:.81em;padding:8px 12px;min-height:36px;border-radius:0 0 14px 14px;border-top:0;text-align:center}
-.episode-grid .seen-toggle[aria-pressed=true]{color:inherit;background:#8363c536}
+.episode-grid .seen-toggle{display:flex;align-items:center;justify-content:center;min-height:40px;padding:7px;border-radius:0 0 14px 14px;border-top:0}
+.seen-toggle[aria-pressed=false] .eye-open,.seen-toggle[aria-pressed=true] .eye-closed{display:none}
+.episode-grid .seen-toggle[aria-pressed=true]{color:#24123c;background:#ceb4ff}
+.seen-toggle svg{pointer-events:none}
 #watch .episode-grid{overscroll-behavior:contain}

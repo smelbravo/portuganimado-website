@@ -105,9 +105,20 @@ function mountEpisodes(entry) {
      const toggle=document.createElement("button");
      toggle.className="seen-toggle";
      toggle.setAttribute("aria-label","Visto · "+episodeLabel(f));
+     toggle.innerHTML=`<svg width="23" height="23" viewBox="0 0 24 24" fill="none"
+       stroke="currentColor" stroke-width="1.8" stroke-linecap="round" stroke-linejoin="round" aria-hidden="true">
+       <g class="eye-closed">
+         <path d="M3 9Q12 18 21 9M5.5 11l-2 3M9.5 13l-.7 3.4M14.5 13l.7 3.4M18.5 11l2 3"/>
+       </g>
+       <g class="eye-open">
+         <path d="M2 12Q12 -2 22 12Q12 26 2 12Z"/>
+         <circle cx="12" cy="12" r="3.3" fill="currentColor" stroke="none"/>
+       </g>
+     </svg>`;
      function updateMark(){
-       toggle.setAttribute("aria-pressed",watched.has(f.name));
-       toggle.textContent=watched.has(f.name)?"✓ Visto":"Marcar como visto";
+       const seen=watched.has(f.name);
+       toggle.setAttribute("aria-pressed",seen);
+       toggle.title=seen?"Marcar como não visto":"Marcar como visto";
      }
      updateMark();
      toggle.onclick=()=>{mark(f.name,!watched.has(f.name));updateMark()};

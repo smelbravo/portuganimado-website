@@ -1,0 +1,64 @@
+// O Pages só lê dados públicos. As chaves automáticas ficam no GitHub Actions.
+const ratingsURL="https://raw.githubusercontent.com/smelbravo/portuganimado-website/metadata/ratings.json";
+let ratingsDate="";
+const sharedRatings=new Map();
+
+function publicRatings(data){
+ const item={};
+ if(!data || typeof data!=="object")return item;
+ if(Number.isSafeInteger(data.tmdbId) && data.tmdbId>0)item.tmdbId=data.tmdbId;
+ if(item.tmdbId && Number(data.tmdbRating)>0 && Number(data.tmdbRating)<=10)
+   item.tmdbRating=Number(data.tmdbRating).toFixed(1);
+ if(item.tmdbId && /^https:\/\/image\.tmdb\.org\/t\/p\/w500\/[\w-]+\.jpg$/.test(data.localizedPoster))
+   item.localizedPoster=data.localizedPoster;
+ if(item.tmdbId && typeof data.overviewPT==="string" && data.overviewPT.trim()){
+   item.overviewPT=data.overviewPT.slice(0,4000);
+   item.fromTMDB=true;
+ }
+ if(data.omdb===true){
+   item.omdb=true;
+   if(Number(data.imdbRating)>0 && Number(data.imdbRating)<=10)item.imdbRating=String(Number(data.imdbRating));
+   if(/^(100|\d{1,2})%$/.test(data.rtRating))item.rtRating=data.rtRating;
+   if(/^(100|\d{1,2})\/100$/.test(data.metaRating))item.metaRating=data.metaRating;
+ }
+ return item;
+}
+
+function applyRatings(film){
+ if(!film?.imdb)return film;
+ const data=sharedRatings.get(film.imdb);
+ if(!data)return film;
+ const update={...data};
+ if(film.scope==="series" || film.overviewPT && !film.fromTMDB){
+   delete update.overviewPT;
+   delete update.fromTMDB;
+ }
+ return Object.assign(film,update,{ratingsDate});
+}
+
+async function loadRatings(){
+ try{
+   const snapshot=await requestJSON(ratingsURL);
+   if(!/^\d{4}-\d\d-\d\d$/.test(snapshot.updated) || !snapshot.items)return false;
+   ratingsDate=snapshot.updated;
+   for(const [id,value] of Object.entries(snapshot.items)){
+     if(/^tt\d{7,10}$/.test(id))sharedRatings.set(id,publicRatings(value));
+   }
+   Object.values(filmData).forEach(applyRatings);
+   return true;
+ }catch{return false}
+}
+
+function sourceStatus(){
+ if(!ratingsDate)return "A usar os dados de referência do catálogo.";
+ return "TMDB e OMDb · atualização de "+ratingsDate.split("-").reverse().join("/")+".";
+}
+
+function resetSessionFilms(){
+ for(const id of Object.keys(filmData))delete filmData[id];
+ Object.assign(filmData,structuredClone(filmSnapshot.items));
+ for(const item of window.archiveCatalog){
+   if(item.film)filmData[item.id]={...structuredClone(item.film),overviewPT:item.description};
+ }
+ Object.values(filmData).forEach(applyRatings);
+}

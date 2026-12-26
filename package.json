@@ -6,6 +6,6 @@
   "type": "module",
   "scripts": {
     "start": "node scripts/serve.mjs",
-    "test": "node scripts/check.mjs && node scripts/catalog-check.mjs"
+    "test": "node scripts/check.mjs && node scripts/catalog-check.mjs && node scripts/ratings-check.mjs"
   }
 }
