@@ -23,7 +23,7 @@ const ptSynopsis={
 "demo-oliver":"A equipa japonesa viaja até à Europa para disputar um encontro internacional, onde Oliver e os seus colegas descobrem adversários com uma técnica e capacidade que ainda não conheciam."
 };
 function filmFor(e){return filmData[e.id]||{}}
-function filmDescription(e){return filmFor(e).overviewPT||ptSynopsis[e.id]||e.desc}
+function filmDescription(e){return filmFor(e).overviewPT??ptSynopsis[e.id]??e.desc}
 function filmPoster(e){let f=filmFor(e);return f.localizedPoster||f.ptPoster||f.localPoster||f.poster||""}
 function filmRating(e){let f=filmFor(e),n=Number(f.imdbRating);return n>0&&n<=10?n.toLocaleString("pt-PT",{minimumFractionDigits:1,maximumFractionDigits:1}):""}
 function posterCredit(e){let f=filmFor(e);if(f.localizedPoster)return {name:"TMDB",url:"https://www.themoviedb.org/"};if(f.ptPoster)return {name:f.ptPosterCredit,url:f.ptPosterSource};if(f.localPoster||f.poster)return {name:"Cinemeta / Metahub",url:"https://www.stremio.com/"};return null}

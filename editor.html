@@ -1,10 +1,10 @@
 <!doctype html>
 <html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
-<title>Adicionar ao catálogo · Portuganimado</title>
+<title>Gerir catálogo · Portuganimado</title>
 <link rel="stylesheet" href="style.css">
 <main class="wrap" style="max-width:760px;margin:auto">
 <a href="./">‹ Voltar ao site</a>
-<h1>Adicionar ao catálogo</h1>
+<h1>Gerir catálogo</h1>
 <form class="box req-form" id="lookup">
 <label>Nome do filme ou série<input required id="titleInput" maxlength="160" placeholder="Título em português"></label>
 <label>Link do Internet Archive<input required type="url" id="linkInput" placeholder="https://archive.org/details/…"></label>
@@ -16,6 +16,7 @@
 <label>Confirmar correspondência no Cinemeta<select id="matches" style="width:100%"></select></label>
 <img id="poster" width="145" alt="Cartaz">
 <p id="summary"></p>
+<label>Ano<input id="year" pattern="[0-9]{4}|—"></label><label>Sinopse<textarea id="description" rows="5"></textarea></label>
 <h2>Vídeos do Internet Archive</h2>
 <p id="license"></p>
 <div id="videos" style="max-height:300px;overflow:auto;overflow-wrap:anywhere"></div>
@@ -23,7 +24,7 @@
 <div class="actions"><button class="primary" id="save">Guardar ficha</button></div>
 </section>
 <p>As alterações ficam em catalog.js neste computador. Revê a ficha antes de publicar.</p>
-<h2>Fichas guardadas</h2><div id="saved"></div>
+<h2>Editar fichas existentes</h2><div id="saved"></div>
 </main>
 <script src="movie-data.js"></script><script src="metadata.js"></script>
-<script src="catalog.js"></script><script src="archive.js"></script><script src="editor.js"></script></html>
+<script src="entries.js"></script><script src="catalog.js"></script><script src="archive.js"></script><script src="editor.js"></script></html>
