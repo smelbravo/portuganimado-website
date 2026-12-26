@@ -226,6 +226,42 @@ function restoreCatalog(){
     }
   });
 }
+function favoriteTools(){
+  const tools=document.createElement("div");
+  tools.className="actions";
+  tools.innerHTML='<button class="secondary" id="exportList">Exportar favoritos</button><button class="secondary" id="importList">Importar favoritos</button><input hidden type="file" accept=".json,application/json" id="favoriteFile">';
+  const file=tools.querySelector("input");
+  tools.querySelector("#exportList").onclick=()=>{
+    const blob=new Blob([JSON.stringify({favorites},null,2)],{type:"application/json"});
+    const link=document.createElement("a");
+    link.href=URL.createObjectURL(blob);
+    link.download="portuganimado-favoritos.json";
+    link.click();
+    setTimeout(()=>URL.revokeObjectURL(link.href),1000);
+  };
+  tools.querySelector("#importList").onclick=()=>file.click();
+  file.onchange=async()=>{
+    const chosen=file.files[0];
+    file.value="";
+    if(!chosen)return;
+    try{
+      if(chosen.size>2000000)throw Error();
+      const ids=JSON.parse(await chosen.text()).favorites;
+      if(!Array.isArray(ids)||ids.some(id=>typeof id!=="string"))throw Error();
+      const known=new Set(entries.map(e=>e.id));
+      const merged=[...new Set([...favorites,...ids.filter(id=>known.has(id))])];
+      const added=merged.length-favorites.length;
+      localStorage.setItem("pa2-favorites",JSON.stringify(merged));
+      favorites=merged;
+      if(tools.isConnected)route();
+      notify("Novos favoritos: "+added+" · Desconhecidos: "+ids.filter(id=>!known.has(id)).length);
+    }catch{
+      notify("Não foi possível importar. Verifica o ficheiro JSON e o espaço disponível.");
+    }
+  };
+  main.querySelector(".wrap").append(tools);
+}
+
 function route(){
   document.getElementById("watch")?.savePosition?.();
 routeToken++;if(modal.open)modal.close();const raw=location.hash.slice(1)||"inicio",parts=raw.split("?"),path=parts[0],params=new URLSearchParams(parts[1]||"");document.querySelectorAll("nav a").forEach(a=>{let active=a.getAttribute("href")==="#"+(path.startsWith("titulo/")?"catalogo":path);a.classList.toggle("active",active);if(active)a.setAttribute("aria-current","page");else a.removeAttribute("aria-current")});selectedDetail=null;
@@ -239,7 +275,8 @@ try {
 const e = titleId && entries.find(x=>x.id===titleId);if(e){
   detail(e);
   if(params.get("retomar")==="1") document.getElementById("watch")?.beginPlayback?.();
-}else main.innerHTML='<div class="wrap"><div class="empty">Título não encontrado. <a href="#catalogo">Voltar</a></div></div>'}else main.innerHTML='<div class="wrap"><div class="empty">Página não encontrada. <a href="#inicio">Início</a></div></div>';window.scrollTo({top:0,behavior:"instant"})}
+}else main.innerHTML='<div class="wrap"><div class="empty">Título não encontrado. <a href="#catalogo">Voltar</a></div></div>'}else main.innerHTML='<div class="wrap"><div class="empty">Página não encontrada. <a href="#inicio">Início</a></div></div>';if(path==="favoritos")favoriteTools();
+window.scrollTo({top:0,behavior:"instant"})}
 window.addEventListener("hashchange",route);
 document.addEventListener("click",event=>{let b=event.target.closest("button");if(!b)return;if(b.dataset.save){let id=b.dataset.save,yes=!favorites.includes(id);favorites=yes?[...favorites,id]:favorites.filter(x=>x!==id);write("favorites",favorites);document.querySelectorAll("[data-save]").forEach(x=>{if(x.dataset.save===id){x.classList.toggle("saved",yes);x.setAttribute("aria-pressed",yes);if(x.id!=="detailSave")x.setAttribute("aria-label",yes?"Remover dos favoritos":"Adicionar aos favoritos");x.textContent=x.id==="detailSave"?(yes?"♥ Guardado":"♡ Guardar"):(yes?"♥":"♡")}});notify(yes?"Guardado nos favoritos":"Removido dos favoritos");if(location.hash==="#favoritos")route()}else if(b.dataset.scroll){let rail=document.getElementById(b.dataset.scroll);rail.scrollBy({left:Number(b.dataset.dir)*rail.clientWidth*.85,behavior:"smooth"})}else if(b.dataset.tab)selectTab(b.dataset.tab);else if(b.dataset.tabjump){selectTab(b.dataset.tabjump);document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"})}else if(b.hasAttribute("data-play"))showPlayer();else if(b.dataset.vote){let id=b.dataset.vote;votes=votes.includes(id)?votes.filter(x=>x!==id):[...votes,id];write("votes",votes);req();notify("Voto de teste atualizado")}});
 document.getElementById("closeModal").onclick=()=>modal.close();modal.addEventListener("close",()=>{document.getElementById("modalBody").innerHTML=""});modal.addEventListener("click",e=>{if(e.target===modal)modal.close()});
