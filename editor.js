@@ -27,19 +27,30 @@ function addEditButton(item){
  const edit=document.createElement("button");
  edit.dataset.id=item.id;
  edit.className="secondary";
- edit.textContent="Editar · "+item.title;
+ edit.textContent="Editar ficha";
+ edit.setAttribute("aria-label","Editar · "+item.title);
  edit.onclick=()=>{
    const item=entries.find(e=>e.id===edit.dataset.id);
    field("titleInput").value=item.title;
    field("linkInput").value="https://archive.org/details/"+item.id;
    selectClassification(window.archiveCatalog.find(r=>r.id===item.id),"kind","category");
-   lookup.scrollIntoView();
+   lookup.dataset.editing=item.id;
+   location.hash="edit";
+   showView();
    lookup.requestSubmit();
  };
  const group=document.createElement("div");
  group.className="saved-record";
  group.dataset.id=item.id;
- group.append(edit);
+ const cover=document.createElement("img");
+ cover.alt="";
+ cover.loading="lazy";
+ cover.referrerPolicy="no-referrer";
+ cover.onerror=()=>cover.removeAttribute("src");
+ if(filmPoster(item))cover.src=filmPoster(item);
+ const title=document.createElement("strong");
+ title.textContent=item.title;
+ group.append(cover,title,edit);
  updateKindShortcut(group,item);
  field("saved").append(group);
  updateEpisodeShortcut(group,item);
@@ -157,7 +168,8 @@ field("save").onclick=async()=>{
    applyRatings(filmFor(record));
    const savedButton=Array.from(field("saved").children).find(button=>button.dataset.id===record.id);
    if(savedButton){
-     savedButton.querySelector("button").textContent="Editar · "+record.title;
+     savedButton.querySelector("strong").textContent=record.title;
+     savedButton.querySelector("button").setAttribute("aria-label","Editar · "+record.title);
      updateEpisodeShortcut(savedButton,entries.find(e=>e.id===record.id));
      updateKindShortcut(savedButton,entries.find(e=>e.id===record.id));
    }
@@ -180,12 +192,39 @@ const localEditor=location.hostname==="127.0.0.1";
 field("publishPanel").hidden=!localEditor;
 field("localOnly").hidden=localEditor;
 field("save").disabled=!localEditor;
-field("filterSaved").oninput=event=>{
- const query=event.target.value.toLocaleLowerCase("pt-PT");
- for(const button of field("saved").children){
-   button.hidden=!button.textContent.trim().toLocaleLowerCase("pt-PT").includes(query);
+function filterList(){
+ const query=field("filterSaved").value.trim().toLocaleLowerCase("pt-PT");
+ let count=0;
+ for(const row of field("saved").children){
+   row.hidden=!row.querySelector("strong").textContent.toLocaleLowerCase("pt-PT").includes(query);
+   if(!row.hidden)count++;
  }
-};
+ field("total").textContent=count;
+ field("emptyList").hidden=count>0;
+}
+field("filterSaved").oninput=filterList;
+function showView(){
+ const editing=location.hash==="#edit" && lookup.dataset.editing;
+ const page=editing?"#edit":["#new","#publication"].includes(location.hash)?location.hash:"#saved";
+ field("library").hidden=page!=="#saved";
+ field("publicationView").hidden=page!=="#publication";
+ field("formView").hidden=page!=="#new" && !editing;
+ for(const link of document.querySelectorAll(".studio-nav a")){
+   if(link.hash===(editing?"#saved":page))link.setAttribute("aria-current","page");
+   else link.removeAttribute("aria-current");
+ }
+ if(page==="#new" && lookup.dataset.editing){
+   delete lookup.dataset.editing;
+   lookup.reset();
+   resetPreview();
+   draft=null;
+ }
+ field("formTitle").textContent=editing?"Editar ficha · "+field("titleInput").value:"Nova ficha";
+ filterList();
+ window.scrollTo({top:0,behavior:"instant"});
+}
+window.addEventListener("hashchange",showView);
+showView();
 
 function clearReview(){
  publishButton.hidden=true;

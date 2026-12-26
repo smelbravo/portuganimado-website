@@ -1,10 +1,23 @@
 <!doctype html>
 <html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gerir catálogo · Portuganimado</title>
-<link rel="stylesheet" href="style.css?v=format1">
+<link rel="stylesheet" href="style.css?v=views2">
 <main class="wrap studio">
 <a href="./">‹ Voltar ao site</a>
-<div class="studio-head"><h1>Gerir catálogo</h1><a href="#saved" class="secondary">Editar fichas</a></div>
+<h1>Gerir catálogo</h1>
+<nav class="studio-nav" aria-label="Gestão do catálogo">
+ <a href="#saved">Editar fichas</a>
+ <a href="#new">＋ Nova ficha</a>
+ <a href="#publication">Publicação</a>
+</nav>
+<p role="status" id="message"></p>
+<section id="library">
+ <div class="library-tools"><h2>Fichas <span id="total"></span></h2>
+ <input id="filterSaved" type="search" aria-label="Filtrar fichas" placeholder="Pesquisar por título"></div>
+ <div id="saved"></div>
+ <p id="emptyList" hidden>Não há fichas com esse título.</p>
+</section>
+<section id="publicationView" hidden>
 <section class="box" id="publishPanel" hidden>
  <div class="studio-head"><h2>Publicação</h2><button class="secondary" id="review">Rever alterações</button></div>
  <p class="small">smelbravo / portuganimado-website · main · catalog.js</p>
@@ -13,14 +26,16 @@
  <button id="publish" class="primary" hidden>Publicar no GitHub e Pages</button>
 </section>
 <p id="localOnly" class="notice">Para guardar e publicar, abre o editor no computador com o atalho Abrir Editor.</p>
-<h2>Nova ficha</h2>
+</section>
+<section id="formView" hidden>
+<h2 id="formTitle">Nova ficha</h2>
 <form class="box req-form" id="lookup">
 <label>Nome do filme ou série<input required id="titleInput" maxlength="160" placeholder="Título em português"></label>
 <label>Link do Internet Archive<input required type="url" id="linkInput" placeholder="https://archive.org/details/…"></label>
 <div class="kind-fields"><label>Formato<select id="kind"></select></label><label>Tipo de produção<select id="category"></select></label></div><p class="small" id="automaticKind">Automático usa os dados da API e da ficha de origem. Escolhe só o que queres corrigir.</p>
 <button class="primary">Gerar ficha</button>
 </form>
-<p role="status" id="message"></p>
+
 <section class="box" id="preview" hidden>
 <label>Confirmar correspondência no Cinemeta<select id="matches" style="width:100%"></select></label>
 <img id="poster" width="145" alt="Cartaz">
@@ -32,8 +47,8 @@
 <label><input type="checkbox" id="rights"> Confirmei que tenho autorização para disponibilizar os vídeos selecionados no site.</label>
 <div class="actions"><button type="button" class="secondary" id="editDraftTitles" hidden>Títulos dos episódios</button><button class="primary" id="save">Guardar ficha</button></div>
 </section>
-<p>Após guardares, usa «Rever alterações» no topo para publicar.</p>
-<h2>Editar fichas existentes</h2><input id="filterSaved" type="search" aria-label="Filtrar fichas" placeholder="Pesquisar por título"><div id="saved"></div>
+<a href="#publication">Ir para publicação →</a>
+</section>
 </main>
 <dialog class="studio box kind-dialog" id="classificationDialog" aria-labelledby="classificationHeading">
  <div class="studio-head"><h2 id="classificationHeading">Formato e tipo</h2><button class="secondary" id="closeKind">Fechar</button></div>
@@ -69,4 +84,4 @@
  </div>
 </dialog>
 <script src="movie-data.js?v=pt3"></script><script src="posters.js?v=pt3"></script><script src="metadata.js?v=pt3"></script>
-<script src="entries.js?v=format1"></script><script src="catalog.js?v=format1"></script><script src="ratings-base.js?v=ep2"></script><script src="episodes.js?v=publicacao1"></script><script src="ratings.js?v=ep2"></script><script src="classification.js?v=format1"></script><script src="archive.js?v=format1"></script><script src="episode-editor.js?v=format1"></script><script src="classification-editor.js?v=format1"></script><script src="editor.js?v=format1"></script></html>
+<script src="entries.js?v=views2"></script><script src="catalog.js?v=views2"></script><script src="ratings-base.js?v=ep2"></script><script src="episodes.js?v=publicacao1"></script><script src="ratings.js?v=ep2"></script><script src="classification.js?v=views2"></script><script src="archive.js?v=views2"></script><script src="episode-editor.js?v=views2"></script><script src="classification-editor.js?v=views2"></script><script src="editor.js?v=views2"></script></html>
