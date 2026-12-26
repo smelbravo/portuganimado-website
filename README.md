@@ -47,7 +47,7 @@ Cinemeta (Stremio) fornece informação por ID IMDb. O snapshot inclui dados con
 
 O TMDB (pt-PT) e OMDb (IMDb, Rotten Tomatoes, Metacritic) podem ser configurados na página Fontes de metadados. As chaves permanecem somente na memória da página e são enviadas diretamente ao serviço respetivo. As integrações autenticadas requerem chaves do utilizador para serem testadas.
 
-O player HTML5 integra a API do Internet Archive e permite streaming da amostra cinematográfica muda em domínio público Fred Ott Sneeze (1894). A lista de ficheiros/episódios dos títulos restantes é informação de inventário; a reprodução comercial continua por validar. Nenhum vídeo foi copiado para este repositório.
+O leitor consulta a API do Internet Archive e confirma os ficheiros públicos aprovados para cada ficha.
 
 O protótipo não é afiliado ao Canal Portuganimado; o site Wix original permanece intacto. A imagem do logótipo é referência do site original. A ilustração da página inicial foi criada para este protótipo. Não é atribuída uma licença genérica de redistribuição aos cartazes/logótipos de terceiros.
 
@@ -74,3 +74,5 @@ A ficha usa Cinemeta / IMDb e oferece uma ligação para o TMDB. A chave pessoal
 O workflow ratings.yml em main consulta TMDB e OMDb às 05:27 UTC e após alterações aos dados do catálogo. Usa os segredos de Actions TMDB_API_KEY e OMDB_API_KEY. O resultado público da branch metadata é ratings.json, indexado pelo identificador IMDb. O Pages e o editor consultam o mesmo ficheiro. Se a atualização falhar, mantém-se a versão anterior. A página de fontes também permite testar chaves opcionais durante a sessão.
 
 Fontes: https://www.themoviedb.org/ e https://www.omdbapi.com/. Em caso de mudança de repositório, atualiza o endereço público em ratings.js e os segredos do GitHub.
+
+Os cartazes são escolhidos por país e idioma em posters.js. Uma edição PT-PT confirmada tem prioridade sobre uma correspondência por idioma.

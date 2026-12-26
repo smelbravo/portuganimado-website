@@ -4,7 +4,7 @@ import assert from "node:assert/strict";
 import {changes} from "./publish.mjs";
 
 const scope=vm.createContext({window:{},structuredClone});
-for(const name of ["movie-data","metadata","entries","catalog","archive","dubbing","sources"]){
+for(const name of ["movie-data","posters","metadata","entries","catalog","archive","dubbing","sources"]){
   vm.runInContext(readFileSync(new URL("../"+name+".js",import.meta.url),"utf8"),scope);
 }
 const evaluate=source=>vm.runInContext(source,scope);

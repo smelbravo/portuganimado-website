@@ -1,3 +1,4 @@
+import "../posters.js";
 import {readFile,writeFile} from "node:fs/promises";
 import {pathToFileURL} from "node:url";
 
@@ -14,8 +15,8 @@ export async function collect(film,get){
       const result={tmdbId:details.id};
       if(details.vote_count>0 && details.vote_average>0 && details.vote_average<=10)
         result.tmdbRating=Number(details.vote_average).toFixed(1);
-      if(/^\/[a-zA-Z0-9_-]+\.jpg$/.test(details.poster_path))
-        result.localizedPoster="https://image.tmdb.org/t/p/w500"+details.poster_path;
+      const images=await get("tmdb",kind+"/"+hit.id+"/images");
+      Object.assign(result,posterRegions.choose({...details,images}));
       if(typeof details.overview==="string" && details.overview.trim() && film.scope!=="series")
         result.overviewPT=details.overview.slice(0,4000);
       return result;

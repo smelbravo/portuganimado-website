@@ -36,7 +36,7 @@ function showMatch(){
  field("summary").textContent=film ? [film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",film.tmdbRating?"TMDB "+film.tmdbRating+"/10":"",film.rtRating?"Rotten Tomatoes "+film.rtRating:"",film.metaRating?"Metacritic "+film.metaRating:"",film.overviewPT].filter(Boolean).join(" · ") : draft.description;
  field("description").value=draft.description;
  field("year").value=String(film?.releaseInfo||"").match(/^\d{4}/)?.[0]||"—";
- field("poster").src=film?.localizedPoster || film?.poster || "https://archive.org/services/img/"+draft.id;
+ field("poster").src=posterRegions.url(film||{}) || "https://archive.org/services/img/"+draft.id;
 }
 matches.onchange=showMatch;
 
@@ -188,5 +188,5 @@ loadRatings().then(ready=>{
  if(!film)return;
  const ratings=[film.tmdbRating?"TMDB "+film.tmdbRating+"/10":"",film.rtRating?"Rotten Tomatoes "+film.rtRating:"",film.metaRating?"Metacritic "+film.metaRating:""].filter(Boolean);
  if(ratings.length)field("summary").textContent=[film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",...ratings].filter(Boolean).join(" · ");
- if(film.localizedPoster)field("poster").src=film.localizedPoster;
+ if(posterRegions.url(film))field("poster").src=posterRegions.url(film);
 });

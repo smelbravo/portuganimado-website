@@ -10,7 +10,7 @@ function publicRatings(data){
  if(item.tmdbId && Number(data.tmdbRating)>0 && Number(data.tmdbRating)<=10)
    item.tmdbRating=Number(data.tmdbRating).toFixed(1);
  if(item.tmdbId && /^https:\/\/image\.tmdb\.org\/t\/p\/w500\/[\w-]+\.jpg$/.test(data.localizedPoster))
-   item.localizedPoster=data.localizedPoster;
+   {item.localizedPoster=data.localizedPoster;item.posterRank=[0,1,2,3,4,5,9].includes(data.posterRank)?data.posterRank:9}
  if(item.tmdbId && typeof data.overviewPT==="string" && data.overviewPT.trim()){
    item.overviewPT=data.overviewPT.slice(0,4000);
    item.fromTMDB=true;
