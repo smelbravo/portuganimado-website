@@ -13,11 +13,14 @@ function resetPreview(){
 }
 lookup.oninput=resetPreview;
 window.archiveCatalog.forEach(installArchive);
-for(const item of entries.filter(e=>e.live)){
+entries.filter(e=>e.live).forEach(addEditButton);
+function addEditButton(item){
  const edit=document.createElement("button");
+ edit.dataset.id=item.id;
  edit.className="secondary";
  edit.textContent="Editar · "+item.title;
  edit.onclick=()=>{
+   const item=entries.find(e=>e.id===edit.dataset.id);
    field("titleInput").value=item.title;
    field("linkInput").value="https://archive.org/details/"+item.id;
    field("kind").value=item.format==="Série"?"series":"movie";
@@ -96,7 +99,8 @@ field("save").onclick=async()=>{
  const film=results[matches.value]||{type:field("kind").value};
  if(!field("rights").checked && draft.previous?.files.length && document.querySelector("#videos input:checked")){message.textContent="Confirma a autorização para manter a reprodução ou desmarca os vídeos.";return}
  const files=field("rights").checked?Array.from(document.querySelectorAll("#videos input:checked"),input=>input.value):[];
- const year=field("year").value;
+ const year=field("year").value.trim();
+ if(!field("year").reportValidity() || !year){message.textContent="Indica um ano válido.";return}
  draft.description=field("description").value;
  button.disabled=true;
  try{
@@ -104,16 +108,75 @@ field("save").onclick=async()=>{
      body:JSON.stringify({...draft,film,files,year})});
    if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor.");
    if(!response.ok)throw Error("Abre o editor local através de npm start.");
-   const record={id:draft.id,title:draft.title,year,description:draft.description,film,files};
+   const record={...draft.previous,id:draft.id,title:draft.title,year,description:draft.description,film,files};
    if(draft.previous) Object.assign(draft.previous,record);
    else window.archiveCatalog.push(record);
    installArchive(record);
+   const savedButton=Array.from(field("saved").children).find(button=>button.dataset.id===record.id);
+   if(savedButton) savedButton.textContent="Editar · "+record.title;
+   else addEditButton(entries.find(e=>e.id===record.id));
    message.textContent=files.length?"Ficha guardada com reprodução. ":"Ficha guardada sem reprodução. ";
    const link=document.createElement("a");
    link.href="./#titulo/"+encodeURIComponent(draft.id);
    link.textContent="Abrir ficha";
    message.append(link);
+   clearReview();
    preview.hidden=true;
  }catch(error){message.textContent=error.message}
  finally{button.disabled=false}
+};
+
+const review=field("review");
+const publishButton=field("publish");
+const publication=field("publishState");
+const localEditor=location.hostname==="127.0.0.1";
+field("publishPanel").hidden=!localEditor;
+field("localOnly").hidden=localEditor;
+field("save").disabled=!localEditor;
+field("filterSaved").oninput=event=>{
+ const query=event.target.value.toLocaleLowerCase("pt-PT");
+ for(const button of field("saved").children){
+   button.hidden=!button.textContent.toLocaleLowerCase("pt-PT").includes(query);
+ }
+};
+
+function clearReview(){
+ publishButton.hidden=true;
+ field("changes").replaceChildren();
+ publication.textContent="Revê as alterações antes de publicar.";
+}
+let reviewedVersion;
+async function syncCatalog(action){
+ review.disabled=publishButton.disabled=true;
+ publication.textContent=action==="preview"?"A comparar com o GitHub…":"A validar e enviar as fichas…";
+ try {
+   const response=await fetch("/publish",{method:"POST",headers:{"Content-Type":"application/json"},
+     body:JSON.stringify({action,version:reviewedVersion})});
+   const data=await response.json();
+   if(!response.ok)throw Error(data.error||"Recarrega o editor e tenta de novo.");
+   clearReview();
+   if(action==="preview"){
+     reviewedVersion=data.version;
+     publication.textContent=data.items.length?"Confirma os títulos e o número de vídeos.":"O catálogo está sincronizado.";
+     for(const item of data.items){
+       const row=document.createElement("li");
+       row.textContent=item.action+" · "+item.title+" · "+item.was+" → "+item.videos+" vídeos";
+       field("changes").append(row);
+     }
+     publishButton.hidden=!data.items.length && !data.pending;
+   }else{
+     publication.textContent="GitHub atualizado. O Pages está a publicar. ";
+     const link=document.createElement("a");
+     link.href="https://github.com/smelbravo/portuganimado-website/actions";
+     link.target="_blank";
+     link.rel="noopener noreferrer";
+     link.textContent="Acompanhar publicação ↗";
+     publication.append(link);
+   }
+ }catch(error){clearReview();publication.textContent=error.message}
+ finally{review.disabled=publishButton.disabled=false}
+}
+review.onclick=()=>syncCatalog("preview");
+publishButton.onclick=()=>{
+ if(confirm("Publicar as alterações revistas no site público?"))syncCatalog("publish");
 };

@@ -48,7 +48,7 @@ async function refreshFilm(e){
     metadataKeys.tmdb?tmdbRequest("find/"+f.imdb+"?external_source=imdb_id&language=pt-PT").then(async j=>{
       let result=(f.type==="series"?j.tv_results:j.movie_results)?.[0];if(!result)return;
       let kind=f.type==="series"?"tv":"movie",d=await tmdbRequest(kind+"/"+result.id+"?language=pt-PT");
-      if(d.overview&&f.scope!=="series")f.overviewPT=d.overview;
+      if(d.overview&&f.scope!=="series"){f.overviewPT=d.overview;f.fromTMDB=true}
       if(Number(d.vote_count)>0&&Number(d.vote_average)>0)f.tmdbRating=Number(d.vote_average).toFixed(1);
       if(/^\/[a-zA-Z0-9._-]+$/.test(d.poster_path||""))f.localizedPoster="https://image.tmdb.org/t/p/w500"+d.poster_path;
       f.tmdbId=d.id;

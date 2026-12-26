@@ -27,7 +27,7 @@ export async function save(req,res,port) {
     const items=JSON.parse(source.slice(prefix.length,-1));
     const index=items.findIndex(x=>x.id===id);
     if(JSON.stringify(items[index]??null)!==JSON.stringify(previous)) return res.writeHead(409).end();
-    const record={id,title,year,description,film,files};
+    const record={...items[index],id,title,year,description,film,files};
     if(index<0) items.unshift(record);
     else items[index]=record;
     const temp=new URL('../.catalog-writing',import.meta.url);

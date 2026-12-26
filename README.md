@@ -56,3 +56,15 @@ O protótipo não é afiliado ao Canal Portuganimado; o site Wix original perman
 Executa npm start e abre http://127.0.0.1:8080/editor.html. Introduz o nome e o link de detalhes, escolhe Série se necessário e gera a ficha. Confirma o ano e o ID IMDb ou escolhe apenas os dados do Archive. Se a pesquisa falhar, experimenta o título original. Para reprodução, seleciona os ficheiros autorizados e confirma os direitos antes de guardar. Revê a seleção ao editar uma ficha. Sem confirmação, a ficha fica apenas para consulta.
 
 O editor grava catalog.js. Testa com npm test e publica as alterações por Pull Request. No GitHub Pages o catálogo é apenas de leitura. As classificações e imagens dependem das fontes externas. O leitor usa os nomes aprovados e verifica novamente a lista pública ao abrir a ficha. Não há transcodificação local.
+
+## Aplicação de edição e publicação
+
+No Windows, abre **Abrir Editor.cmd** com o Node.js e o Git instalados e mantém a consola aberta. O editor abre numa janela do Edge em http://127.0.0.1:8094/editor.html. Também podes usar npm start e abrir o endereço local da consola seguido de /editor.html.
+
+Em main sincronizada, usa a pesquisa para editar uma ficha ou gera uma nova. Guarda a ficha, revê os vídeos autorizados e usa **Rever alterações**. Após confirmação, o servidor local valida e envia apenas catalog.js para main com a conta Git configurada no computador. É necessário acesso de escrita. O Pages publica o commit. Se houver divergência, sincroniza primeiro o projeto. O editor público é só de consulta. O início de sessão Git é local e cada colaborador precisa de uma cópia do projeto.
+
+## Episódios e créditos
+
+O leitor aceita S01E02, T1.E02 e E02. Um número sem temporada é agrupado na primeira temporada. Os restantes ficheiros conservam o nome. As marcas de visualização e o avanço automático ficam guardados no navegador. Botões anterior e seguinte usam os ficheiros aprovados disponíveis no Archive por ordem numérica.
+
+A ficha usa Cinemeta / IMDb e oferece uma ligação para o TMDB. A chave pessoal em Fontes de metadados permite consultar os votos e detalhes do TMDB. This product uses the TMDB API but is not endorsed or certified by TMDB. Os créditos PT-PT são consultados pela API MediaWiki da Wiki Dobragens Portuguesas através das correspondências em dubbing.js. Atribuição e ligação à página original em cada ficha. Os créditos da obra podem abranger várias edições.

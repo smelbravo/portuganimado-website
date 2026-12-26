@@ -1,5 +1,60 @@
 window.archiveCatalog = [
   {
+    "id": "conan-o-rapaz-do-futuro-1978-pt-pt_202612",
+    "title": "Conan, o Rapaz do Futuro",
+    "year": "1978",
+    "description": "Depois de uma guerra que submergiu grande parte do planeta, Conan vive com o avô numa ilha. A chegada de Lana põe fim ao isolamento dos dois e leva Conan a descobrir outras comunidades de sobreviventes.",
+    "film": {
+      "type": "series",
+      "imdb": "tt0077013",
+      "name": "Future Boy Conan",
+      "releaseInfo": "1978",
+      "runtime": "24 min",
+      "poster": "https://images.metahub.space/poster/small/tt0077013/img",
+      "imdbRating": "8.8",
+      "genres": [
+        "Animation",
+        "Adventure",
+        "Comedy"
+      ],
+      "cast": [
+        "Noriko Ohara",
+        "Sabrina Pitre",
+        "Masatô Ibu"
+      ]
+    },
+    "files": [
+      "Conan.o.Rapaz.do.Futuro.E01.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E02.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E03.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E04.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E05.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E06.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E07.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E08.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E09.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E10.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E11.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E12.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E13.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E14.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E15.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E16.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E17.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E18.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E19.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E20.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E21.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E22.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E23.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E24.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E25.PORTUGUESE.DVDRip.XviD-NANT.mp4",
+      "Conan.o.Rapaz.do.Futuro.E26.PORTUGUESE.DVDRip.XviD-NANT.mp4"
+    ],
+    "category": "Anime",
+    "language": "PT-PT"
+  },
+  {
     "id": "asterix-o-dominio-dos-deuses-2014-pt-pt-720p",
     "files": [
       "Asterix.Le.Domaine.Des.Dieux.2014.PORTUGUESE.720p.BRRip.x264-nTHD.mp4"
