@@ -36,9 +36,8 @@ function applyRatings(film){
  return Object.assign(film,update,{ratingsDate});
 }
 
-async function loadRatings(){
- try{
-   const snapshot=await requestJSON(ratingsURL);
+function useSnapshot(snapshot){
+   if(!snapshot || typeof snapshot.updated!=="string" || snapshot.updated<ratingsDate)return false;
    if(!/^\d{4}-\d\d-\d\d$/.test(snapshot.updated) || !snapshot.items)return false;
    ratingsDate=snapshot.updated;
    for(const [id,value] of Object.entries(snapshot.items)){
@@ -46,6 +45,12 @@ async function loadRatings(){
    }
    Object.values(filmData).forEach(applyRatings);
    return true;
+}
+
+async function loadRatings(){
+ try{
+   const url=ratingsURL+"?day="+new Date().toISOString().slice(0,10);
+   return useSnapshot(await requestJSON(url));
  }catch{return false}
 }
 
