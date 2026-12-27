@@ -77,7 +77,7 @@ function mountEpisodes(entry) {
      if(!video.error && !video.paused)status.textContent=current;
    }
  };
- let index=0,season=list[0].season,video;
+ let index=0,season=list[0].season,video,removeIntro;
  grid.innerHTML=`<div class="episode-controls">
    <button class="secondary" data-prev>‹ Anterior</button>
    <button class="primary" data-next>Seguinte ›</button>
@@ -205,6 +205,8 @@ function mountEpisodes(entry) {
        video.currentTime=saved.time;
      }
    };
+   removeIntro?.();
+   if(catalogTypes.isSeries(entry.format))removeIntro=attachIntro(video,entry,name);
    video.src=A+"/download/"+encodeURIComponent(entry.id)+"/"+name.split("/").map(encodeURIComponent).join("/");
    status.textContent=list.length===1?entry.title:episodeLabel(list[i],entry);
    video.play().catch(error=>{if(error.name==="NotAllowedError")status.textContent="Carrega no vídeo para iniciar a reprodução."});
@@ -222,4 +224,32 @@ function mountEpisodes(entry) {
 
 function playArchive(){
  document.getElementById("watch")?.beginPlayback?.();
+}
+
+
+function attachIntro(video,entry,file){
+  const record=window.archiveCatalog.find(item=>item.id===entry.id);
+  if(!record?.introSeconds)return;
+  const end=record.episodeIntros?.[file]??record.introSeconds;
+  if(!Number.isInteger(end) || end<=0)return;
+  const skip=document.createElement("button");
+  skip.className="primary intro-tools";
+  skip.hidden=true;
+  skip.textContent="Passar introdução · "+Math.floor(end/60)+":"+String(end%60).padStart(2,"0");
+  video.after(skip);
+  function refresh(){
+    skip.hidden=!(end<video.duration && video.currentTime<end);
+  }
+  skip.onclick=()=>{
+    video.currentTime=end;
+    video.focus();
+    refresh();
+  };
+  video.addEventListener("timeupdate",refresh);
+  video.addEventListener("loadedmetadata",refresh);
+  return ()=>{
+    video.removeEventListener("timeupdate",refresh);
+    video.removeEventListener("loadedmetadata",refresh);
+    skip.remove();
+  };
 }

@@ -231,3 +231,19 @@ dialog.kind-dialog::backdrop{background:#090610bd;backdrop-filter:blur(4px)}
 }
 
 .studio #message:empty{display:none}
+
+
+.intro-tools{margin:14px 0}
+.intro-tools[hidden]{display:none}
+#saved .edit-extras{grid-column:2/-1;justify-self:start;margin-top:6px}
+.extra-row{display:flex;flex-wrap:wrap;gap:10px;align-items:end;margin:16px 0}
+.extra-row label{flex:1 1 180px;min-width:0}
+.extra-row input{width:100%}
+#extrasDialog input[type=checkbox]{width:auto}
+@media(max-width:680px){#saved .edit-extras{grid-column:1/-1}}
+
+#extrasDialog [hidden]{display:none}
+#introList{max-height:32vh;overflow:auto;padding:6px}
+#introList label{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
+#introList input{width:100%}
+#overrideOptions{margin-top:14px}

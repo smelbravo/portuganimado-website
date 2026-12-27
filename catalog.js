@@ -78,7 +78,14 @@ window.archiveCatalog = [
       "1x24": "Giganto",
       "1x25": "O Fim de Indústria",
       "1x26": "O Grande Círculo"
-    }
+    },
+    "introSeconds": 160,
+    "extras": [
+      {
+        "label": "Genérico final",
+        "video": "T4PYnzrab4s"
+      }
+    ]
   },
   {
     "id": "asterix-o-dominio-dos-deuses-2014-pt-pt-720p",
@@ -155,6 +162,16 @@ window.archiveCatalog = [
       "[Master-Killer]_Spider-Man_S4E11_O_Predador_[2638A01C].mp4",
       "[Master-Killer]_Spider-Man_S5E01_O_Casamento_ [6D8DE30C].mp4",
       "[Master-Killer]_Spider-Man_S5E02_Os_Seis_Guerreiros_Esquecidos_[BACB0BE7].mp4"
+    ],
+    "extras": [
+      {
+        "label": "Abertura 1",
+        "video": "xuRRJgQrCAc"
+      },
+      {
+        "label": "Abertura 2",
+        "video": "32L8EaTb4VE"
+      }
     ]
   },
   {
@@ -182,7 +199,7 @@ window.archiveCatalog = [
     ],
     "episodeTitles": {
       "1x1": "Mordido por Metabee",
-      "1x2": "O Regresso dos Screw",
+      "1x2": "O Regresso dos Screws",
       "1x3": "Prisioneiro do Medo",
       "1x4": "O Medalutador Lendário",
       "1x5": "O Velho Lobo do Mar e o Monstro",
@@ -194,7 +211,18 @@ window.archiveCatalog = [
       "1x11": "Phantom Renegade é Desmascarado",
       "1x12": "Adeus Medabots",
       "1x13": "Os Rubber-Robots Voltam à Ação"
-    }
+    },
+    "introSeconds": 57,
+    "extras": [
+      {
+        "label": "Abertura · Temporada 1",
+        "video": "35qKO24K8Cc"
+      },
+      {
+        "label": "Abertura · Temporada 2",
+        "video": "vrDkaJVOEP8"
+      }
+    ]
   },
   {
     "id": "megaman-nt-warrior-2002-temporada-1-pt-pt",
@@ -259,7 +287,17 @@ window.archiveCatalog = [
       "1x4": "Conta até Três",
       "1x5": "Os Peixes Robô Ficaram Loucos",
       "1x6": "Temperatura Abaixo de Zero"
-    }
+    },
+    "extras": [
+      {
+        "label": "Abertura",
+        "video": "P2J0Lvs1rMM"
+      },
+      {
+        "label": "Genérico final",
+        "video": "Sr8nOYuc9hk"
+      }
+    ]
   },
   {
     "id": "os-smurfs-2011-pt-pt-720p",

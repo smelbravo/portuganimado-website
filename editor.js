@@ -51,6 +51,11 @@ function addEditButton(item){
  const title=document.createElement("strong");
  title.textContent=item.title;
  group.append(cover,title,edit);
+ const extras=document.createElement("button");
+ extras.className="secondary edit-extras";
+ extras.textContent="Introdução e extras";
+ extras.onclick=()=>openExtras(group.dataset.id);
+ group.append(extras);
  updateKindShortcut(group,item);
  field("saved").append(group);
  updateEpisodeShortcut(group,item);
@@ -276,3 +281,130 @@ loadRatings().then(ready=>{
  if(ratings.length)field("summary").textContent=[film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",...ratings].filter(Boolean).join(" · ");
  if(posterRegions.url(film))field("poster").src=posterRegions.url(film);
 });
+function youtubeId(value){
+ const url=new URL(value.trim());
+ if(url.protocol!=="https:")throw Error();
+ const parts=url.pathname.split("/");
+ const host=url.hostname.replace(/^www\.|^m\./,"");
+ let id;
+ if(host==="youtu.be")id=parts[1];
+ if(host==="youtube.com"){
+   if(parts[1]==="watch")id=url.searchParams.get("v");
+   if(["shorts","embed","live"].includes(parts[1]))id=parts[2];
+ }
+ if(!id || !/^[\w-]{11}$/.test(id))throw Error();
+ return id;
+}
+
+function openExtras(id){
+ const record=window.archiveCatalog.find(item=>item.id===id);
+ if(!record)return;
+ const previous=structuredClone(record);
+ const dialog=field("extrasDialog"),rows=field("extraRows"),status=field("extrasStatus");
+ const enabled=field("enableSkip"),time=field("skipTime"),save=field("saveExtras");
+ const series=catalogTypes.isSeries(entries.find(e=>e.id===id).format);
+ field("extrasName").textContent=record.title;
+ field("introOptions").hidden=!series;
+ enabled.checked=series && !!record.introSeconds;
+ const custom=field("customIntros"),list=field("introList");
+ const entry=entries.find(item=>item.id===id);
+ const files=episodeList(record.files.map(name=>({name})));
+ const formatTime=value=>Math.floor(value/60)+":"+String(value%60).padStart(2,"0");
+ time.value=enabled.checked?formatTime(record.introSeconds):"";
+ custom.checked=enabled.checked && Object.keys(record.episodeIntros??{}).length>0;
+ list.replaceChildren();
+ const inputs=new Map();
+ function refreshIntroOptions(){
+   time.disabled=!enabled.checked;
+   field("overrideOptions").hidden=!enabled.checked;
+   custom.disabled=!enabled.checked;
+   const show=enabled.checked && custom.checked;
+   field("introRows").hidden=!show;
+   if(show && !inputs.size){
+     for(const file of files){
+       const label=document.createElement("label");
+       label.textContent=episodeLabel(file,entry);
+       const input=document.createElement("input");
+       input.pattern=time.pattern;
+       const seconds=record.episodeIntros?.[file.name];
+       input.value=seconds===undefined?"":formatTime(seconds);
+       label.append(input);
+       list.append(label);
+       inputs.set(file.name,input);
+     }
+   }
+   for(const input of inputs.values()){
+     input.disabled=!show;
+     input.placeholder=time.value||"Geral";
+   }
+ }
+ enabled.onchange=()=>{
+   refreshIntroOptions();
+   if(enabled.checked)time.focus();
+ };
+ custom.onchange=refreshIntroOptions;
+ time.oninput=refreshIntroOptions;
+ refreshIntroOptions();
+ rows.replaceChildren();
+ function addRow(item){
+   const row=document.createElement("div");
+   row.className="extra-row";
+   row.innerHTML='<label>Nome<input required maxlength="100" placeholder="Abertura · Temporada 1"></label><label>Link do YouTube<input required type="url" placeholder="https://youtu.be/…"></label><button type="button" class="secondary">Remover</button>';
+   const [label,url]=row.querySelectorAll("input");
+   label.value=item?.label??"";
+   url.value=item?"https://youtu.be/"+item.video:"";
+   row.querySelector("button").onclick=()=>row.remove();
+   rows.append(row);
+   if(!item)label.focus();
+ }
+ for(const item of record.extras??[])addRow(item);
+ field("addExtra").onclick=()=>addRow();
+ field("closeExtras").onclick=()=>dialog.close();
+ save.disabled=!localEditor;
+ status.textContent=localEditor?"O salto fica desligado até definires um tempo.":"Abre o editor local para guardar.";
+ field("extrasForm").onsubmit=async event=>{
+   event.preventDefault();
+   if(save.disabled)return;
+   const [minutes,seconds]=time.value.split(":").map(Number);
+   const introSeconds=enabled.checked?minutes*60+seconds:0;
+   if(enabled.checked && !(introSeconds>0)){
+     status.textContent="Indica um tempo superior a 0:00.";
+     return;
+   }
+   const episodeIntros={};
+   if(enabled.checked && custom.checked){
+     for(const [name,input] of inputs){
+       if(!input.value)continue;
+       const [min,sec]=input.value.split(":").map(Number);
+       episodeIntros[name]=min*60+sec;
+     }
+   }
+   let extras;
+   try{
+     extras=Array.from(rows.children,row=>{
+       const [label,url]=row.querySelectorAll("input");
+       if(!label.value.trim())throw Error();
+       return {label:label.value.trim(),video:youtubeId(url.value)};
+     });
+   }catch{
+     status.textContent="Verifica os nomes e os links dos vídeos do YouTube.";
+     return;
+   }
+   save.disabled=true;
+   try{
+     const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
+       body:JSON.stringify({id,previous,action:"extras",extras,introSeconds,episodeIntros})});
+     if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor.");
+     if(!response.ok)throw Error("Não foi possível guardar. Verifica os dados e o servidor local.");
+     const updated=await response.json();
+     const index=window.archiveCatalog.findIndex(item=>item.id===id);
+     window.archiveCatalog[index]=updated;
+     dialog.close();
+     message.textContent="Introdução e extras guardados em "+updated.title+".";
+   }catch(error){
+     status.textContent=error.message;
+     save.disabled=false;
+   }
+ };
+ dialog.showModal();
+}

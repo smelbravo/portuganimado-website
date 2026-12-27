@@ -1,6 +1,7 @@
 import {readFileSync} from "node:fs";
 import vm from "node:vm";
 import assert from "node:assert/strict";
+import {withExtras} from "./catalog.mjs";
 import {changes} from "./publish.mjs";
 
 const scope=vm.createContext({window:{},structuredClone});
@@ -176,3 +177,20 @@ const independentlySaved=kinds.classify(original,"Filme",null);
 assert.deepEqual(changes([original],[independentlySaved])[0].classification,["Formato: Automático → Filme"]);
 assert.deepEqual(changes([independentlySaved],[original])[0].classification,["Formato: Filme → Automático"]);
 assert.deepEqual(kinds.classify(independentlySaved,null,null).episodeTitles,original.episodeTitles);
+
+const sample={files:["a.mp4","b.mp4"],episodeTitles:{"1x1":"Teste"}};
+const custom=withExtras(sample,[{label:"Abertura",video:"32L8EaTb4VE"}],57,{"a.mp4":110,"b.mp4":0});
+assert.equal(custom.episodeIntros["a.mp4"],110);
+assert.equal(custom.episodeIntros["b.mp4"],0);
+const general=withExtras(custom,custom.extras,57);
+assert.equal(general.episodeIntros,undefined);
+const off=withExtras(custom,custom.extras,0);
+assert.equal(off.introSeconds,undefined);
+assert.equal(off.episodeIntros,undefined);
+assert.deepEqual(off.extras,custom.extras);
+assert.deepEqual(off.episodeTitles,sample.episodeTitles);
+assert.throws(()=>withExtras(sample,[],57,{"outro.mp4":45}));
+assert.throws(()=>withExtras(sample,[],0,{"a.mp4":20}));
+assert.throws(()=>withExtras(sample,[],57,{"a.mp4":-1}));
+assert.throws(()=>withExtras(sample,[{label:"Vídeo",video:"invalido"}],0));
+console.log("OK: salto geral, exceções por episódio, desativação e extras.");

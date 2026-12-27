@@ -10,6 +10,28 @@ export function withEpisodeTitles(record,titles){
   return updated;
 }
 
+export function withExtras(record,extras,introSeconds,episodeIntros={}){
+  if(!Array.isArray(extras)||extras.length>50)throw Error();
+  if(!Number.isInteger(introSeconds)||introSeconds<0||introSeconds>59999)throw Error();
+  const updated={...record};
+  if(introSeconds)updated.introSeconds=introSeconds;
+  else delete updated.introSeconds;
+  if(!episodeIntros || typeof episodeIntros!=="object" || Array.isArray(episodeIntros))throw Error();
+  const overrides=Object.entries(episodeIntros);
+  for(const [name,time] of overrides){
+    if(!introSeconds || !record.files.includes(name) || !Number.isInteger(time) || time<0 || time>59999)throw Error();
+  }
+  if(overrides.length)updated.episodeIntros=Object.fromEntries(overrides);
+  else delete updated.episodeIntros;
+  if(extras.length)updated.extras=extras.map(({label,video})=>{
+    if(typeof label!=="string"||!label.trim()||label.length>100||
+       typeof video!=="string"||!/^[a-zA-Z0-9_-]{11}$/.test(video))throw Error();
+    return {label:label.trim(),video};
+  });
+  else delete updated.extras;
+  return updated;
+}
+
 const file = new URL('../catalog.js',import.meta.url);
 const prefix = 'window.archiveCatalog = ';
 let busy = false;
@@ -28,7 +50,7 @@ export async function save(req,res,port) {
       body+=chunk;
       if(body.length>500000) throw Error();
     }
-    const {id,title,year,description,film,files,previous,episodeTitles,action,format,category}=JSON.parse(body);
+    const {id,title,year,description,film,files,previous,episodeTitles,action,format,category,extras,introSeconds,episodeIntros}=JSON.parse(body);
     if(!/^[\w][\w.-]{0,99}$/.test(id))throw Error();
     const source=(await fs.readFile(file,'utf8')).trim();
     if(!source.startsWith(prefix)) throw Error();
@@ -36,7 +58,10 @@ export async function save(req,res,port) {
     const index=items.findIndex(x=>x.id===id);
     if(JSON.stringify(items[index]??null)!==JSON.stringify(previous)) return res.writeHead(409).end();
     let record;
-    if(action==="classification"){
+    if(action==="extras"){
+      if(index<0)throw Error();
+      record=withExtras(items[index],extras,introSeconds,episodeIntros);
+    }else if(action==="classification"){
       if(index<0)throw Error();
       record=globalThis.catalogTypes.classify(items[index],format,category);
     }else if(action==="episodeTitles"){
@@ -50,6 +75,11 @@ export async function save(req,res,port) {
       record=withEpisodeTitles({...items[index],id,title,year,description,film,files},episodeTitles??items[index]?.episodeTitles??{});
       if(format!==undefined || category!==undefined)
         record=globalThis.catalogTypes.classify(record,format===undefined?record.format??null:format,category===undefined?record.category??null:category);
+    }
+    if(record.episodeIntros){
+      const valid=Object.entries(record.episodeIntros).filter(([name])=>record.files.includes(name));
+      if(valid.length)record.episodeIntros=Object.fromEntries(valid);
+      else delete record.episodeIntros;
     }
     if(index<0) items.unshift(record);
     else items[index]=record;
