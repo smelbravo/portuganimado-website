@@ -233,13 +233,30 @@ function restoreCatalog(){
     }
   });
 }
+function mergeProgress(imported){
+  if(!imported || typeof imported!=="object" || Array.isArray(imported))throw Error();
+  const progress=read("progress",{});
+  let added=0;
+  for(const entry of entries){
+    if(!entry.authorized || !Object.hasOwn(imported,entry.id))continue;
+    const item=imported[entry.id];
+    if(!item || typeof item.file!=="string" || !entry.approved?.includes(item.file))continue;
+    const {file,time,updated}=item;
+    if(!Number.isFinite(time) || time<=0 || !Number.isSafeInteger(updated) || updated<=0)continue;
+    if(progress[entry.id]?.updated>=updated)continue;
+    progress[entry.id]={file,time,updated};
+    added++;
+  }
+  return {progress,added};
+}
+
 function favoriteTools(){
   const tools=document.createElement("div");
   tools.className="actions favorite-tools";
-  tools.innerHTML='<button class="secondary" id="exportList">Exportar favoritos</button><button class="secondary" id="importList">Importar favoritos</button><input hidden type="file" accept=".json,application/json" id="favoriteFile">';
+  tools.innerHTML='<p class="small" style="flex-basis:100%;margin:0">O ficheiro inclui os favoritos e «Continuar a ver». Ao importar, fica guardado o progresso mais recente de cada título.</p><button class="secondary" id="exportList">Exportar favoritos</button><button class="secondary" id="importList">Importar favoritos</button><input hidden type="file" accept=".json,application/json" id="favoriteFile">';
   const file=tools.querySelector("input");
   tools.querySelector("#exportList").onclick=()=>{
-    const blob=new Blob([JSON.stringify({favorites},null,2)],{type:"application/json"});
+    const blob=new Blob([JSON.stringify({favorites,progress:read("progress",{})},null,2)],{type:"application/json"});
     const link=document.createElement("a");
     link.href=URL.createObjectURL(blob);
     link.download="portuganimado-favoritos.json";
@@ -253,15 +270,24 @@ function favoriteTools(){
     if(!chosen)return;
     try{
       if(chosen.size>2000000)throw Error();
-      const ids=JSON.parse(await chosen.text()).favorites;
+      const {favorites:ids,progress:incoming={}}=JSON.parse(await chosen.text());
+      const {progress,added:resumed}=mergeProgress(incoming);
       if(!Array.isArray(ids)||ids.some(id=>typeof id!=="string"))throw Error();
       const known=new Set(entries.map(e=>e.id));
       const merged=[...new Set([...favorites,...ids.filter(id=>known.has(id))])];
       const added=merged.length-favorites.length;
+      const previous=localStorage.getItem("pa2-favorites");
       localStorage.setItem("pa2-favorites",JSON.stringify(merged));
+      try{
+        if(resumed) localStorage.setItem("pa2-progress",JSON.stringify(progress));
+      }catch(error){
+        if(previous===null)localStorage.removeItem("pa2-favorites");
+        else localStorage.setItem("pa2-favorites",previous);
+        throw error;
+      }
       favorites=merged;
       if(tools.isConnected)route();
-      notify("Novos favoritos: "+added+" · Desconhecidos: "+ids.filter(id=>!known.has(id)).length);
+      notify("Novos favoritos: "+added+" · Retomas atualizadas: "+resumed+" · Desconhecidos: "+ids.filter(id=>!known.has(id)).length);
     }catch{
       notify("Não foi possível importar. Verifica o ficheiro JSON e o espaço disponível.");
     }
