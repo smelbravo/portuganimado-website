@@ -235,7 +235,7 @@ function restoreCatalog(){
 }
 function favoriteTools(){
   const tools=document.createElement("div");
-  tools.className="actions";
+  tools.className="actions favorite-tools";
   tools.innerHTML='<button class="secondary" id="exportList">Exportar favoritos</button><button class="secondary" id="importList">Importar favoritos</button><input hidden type="file" accept=".json,application/json" id="favoriteFile">';
   const file=tools.querySelector("input");
   tools.querySelector("#exportList").onclick=()=>{
