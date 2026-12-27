@@ -28,14 +28,14 @@
         "1x6": {
           "en": "Spaceship Superstars"
         },
+        "1x7": {
+          "en": "The Gimme Ghost"
+        },
         "1x8": {
           "en": "No Body Home"
         },
         "1x9": {
           "en": "Cyandog Bites Back"
-        },
-        "1x7": {
-          "en": "The Gimme Ghost"
         },
         "1x10": {
           "en": "For Better for Worse (1)"
@@ -59,11 +59,14 @@
         "1x1": {
           "en": "Jack In! MegaMan!"
         },
+        "1x2": {
+          "en": "Subway Scramble!"
+        },
         "1x3": {
           "en": "Traffic Signal Chaos!"
         },
-        "1x2": {
-          "en": "Subway Scramble!"
+        "1x5": {
+          "en": "Robotic Fish Gone Wild!"
         },
         "1x4": {
           "en": "Count to Three!"
@@ -71,17 +74,14 @@
         "1x6": {
           "en": "Ice Ice Baby!"
         },
-        "1x5": {
-          "en": "Robotic Fish Gone Wild!"
-        },
         "1x7": {
           "en": "Game Off!"
         },
-        "1x9": {
-          "en": "The Yoga Warrior!"
-        },
         "1x8": {
           "en": "Hot Tempers!"
+        },
+        "1x9": {
+          "en": "The Yoga Warrior!"
         },
         "1x10": {
           "en": "N1 Grand Prix!"
@@ -104,38 +104,38 @@
         "1x16": {
           "en": "The Solo NetNavis!"
         },
-        "1x18": {
-          "en": "Evil Empress Roll! (1)"
-        },
         "1x17": {
           "en": "Something's Fishy With Commander Beef!"
+        },
+        "1x18": {
+          "en": "Evil Empress Roll! (1)"
         },
         "1x19": {
           "en": "Evil Empress Roll! (2)"
         },
-        "1x21": {
-          "en": "There's No \"I\" in Team! (2)"
-        },
         "1x20": {
           "en": "There's No \"I\" in Team! (1)"
+        },
+        "1x21": {
+          "en": "There's No \"I\" in Team! (2)"
         },
         "1x22": {
           "en": "That Sinking Feeling!"
         },
-        "1x24": {
-          "en": "Rebuilding MegaMan!"
-        },
         "1x23": {
           "en": "PharaohMan Reborn!"
+        },
+        "1x24": {
+          "en": "Rebuilding MegaMan!"
         },
         "1x25": {
           "en": "MegaMan Lives!"
         },
-        "1x26": {
-          "en": "Bizarre! Mystery of the Ghost Ship!"
-        },
         "1x27": {
           "en": "To Become an Idol!"
+        },
+        "1x26": {
+          "en": "Bizarre! Mystery of the Ghost Ship!"
         },
         "1x28": {
           "en": "MegaMan Stolen!"
@@ -164,11 +164,11 @@
         "1x36": {
           "en": "DenTech City's Deep Freeze!"
         },
-        "1x38": {
-          "en": "The CutMan Brothers!"
-        },
         "1x37": {
           "en": "Crimson Flash!"
+        },
+        "1x38": {
+          "en": "The CutMan Brothers!"
         },
         "1x39": {
           "en": "Guess Who's Coming to NetBattle?!"
@@ -315,14 +315,17 @@
       "omdb": true,
       "imdbRating": "8.4",
       "episodes": {
+        "1x1": {
+          "pt": "Noite do Lagarto"
+        },
         "1x3": {
           "pt": "A Volta do Destruidor de Aranha."
         },
         "1x2": {
           "pt": "A Viúva Negra."
         },
-        "1x1": {
-          "pt": "Noite do Lagarto"
+        "1x5": {
+          "pt": "A Ameaça de Mysterio."
         },
         "1x4": {
           "pt": "Doutor Octavius: Armado e Perigoso."
@@ -330,17 +333,17 @@
         "1x6": {
           "pt": "A Picada do Escorpião."
         },
-        "1x5": {
-          "pt": "A Ameaça de Mysterio."
-        },
-        "1x9": {
-          "pt": "A Roupa Alienígena: Parte 2."
-        },
         "1x7": {
           "pt": "Kraven O Caçador."
         },
         "1x8": {
           "pt": "A Roupa Alienígena: Parte 1."
+        },
+        "1x9": {
+          "pt": "A Roupa Alienígena: Parte 2."
+        },
+        "1x10": {
+          "pt": "A Roupa Alienígena: Parte 3."
         },
         "1x11": {
           "pt": "O Duende Macabro: Parte 1."
@@ -348,17 +351,14 @@
         "1x12": {
           "pt": "O Duende Macabro: Parte 2."
         },
-        "1x10": {
-          "pt": "A Roupa Alienígena: Parte 3."
-        },
-        "2x1": {
-          "pt": "Os Seis Traiçoeiros (Parte 01)."
+        "1x13": {
+          "pt": "Dia do Camaleão."
         },
         "2x2": {
           "pt": "Os Seis Traiçoeiros (Parte 02)."
         },
-        "1x13": {
-          "pt": "Dia do Camaleão."
+        "2x1": {
+          "pt": "Os Seis Traiçoeiros (Parte 01)."
         },
         "2x3": {
           "pt": "Hydroman."
@@ -369,29 +369,29 @@
         "2x5": {
           "pt": "Morte Aos Mutantes (Parte 02)."
         },
-        "2x7": {
-          "pt": "Morbius (Parte 02)."
-        },
         "2x6": {
           "pt": "Morbius (Parte 01)."
         },
         "2x8": {
           "pt": "Duelo de Caçadores."
         },
-        "2x9": {
-          "pt": "Blade O Vampiro Caçador."
+        "2x7": {
+          "pt": "Morbius (Parte 02)."
         },
         "2x10": {
           "pt": "O Vampiro Imortal."
         },
+        "2x9": {
+          "pt": "Blade O Vampiro Caçador."
+        },
         "2x11": {
           "pt": "Tabuleta do Tempo."
         },
-        "2x13": {
-          "pt": "O Gemido da Criatura."
-        },
         "2x12": {
           "pt": "Devastação dos Tempos."
+        },
+        "2x13": {
+          "pt": "O Gemido da Criatura."
         },
         "2x14": {
           "pt": "O Pesadelo Final."
@@ -522,11 +522,11 @@
         "1x5": {
           "en": "Industria"
         },
-        "1x4": {
-          "en": "The Barracuda"
-        },
         "1x6": {
           "en": "Dyce's Rebellion"
+        },
+        "1x4": {
+          "en": "The Barracuda"
         },
         "1x7": {
           "en": "Chase"
@@ -540,20 +540,20 @@
         "1x10": {
           "en": "Dr. Lao"
         },
-        "1x11": {
-          "en": "Flight"
-        },
         "1x12": {
           "en": "Core Block"
+        },
+        "1x11": {
+          "en": "Flight"
         },
         "1x13": {
           "en": "High Harbor"
         },
-        "1x14": {
-          "en": "A Day on the Island"
-        },
         "1x15": {
           "en": "Wasteland"
+        },
+        "1x14": {
+          "en": "A Day on the Island"
         },
         "1x16": {
           "en": "Their Hut"
