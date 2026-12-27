@@ -48,6 +48,99 @@
         },
         "1x13": {
           "en": "For Love or Robattle"
+        },
+        "2x1": {
+          "en": "Kilobot Rising"
+        },
+        "2x2": {
+          "en": "Fighting Temptation"
+        },
+        "2x3": {
+          "en": "What the World Needs Now [a.k.a. Who is the Mystery Medafighter]"
+        },
+        "2x4": {
+          "en": "Delivery Boy"
+        },
+        "2x5": {
+          "en": "Scoop of the Century"
+        },
+        "2x6": {
+          "en": "Robbed Zombies"
+        },
+        "2x7": {
+          "en": "Lights, Camera... Robattle!"
+        },
+        "2x8": {
+          "en": "Dark Alliance (1)"
+        },
+        "2x9": {
+          "en": "Dark Alliance (2)"
+        },
+        "2x10": {
+          "en": "Redrun-Away"
+        },
+        "2x11": {
+          "en": "Erika's Secret Garden"
+        },
+        "2x12": {
+          "en": "Metabee's Out of Body Experience"
+        },
+        "2x13": {
+          "en": "The Bee Rescues the Honey"
+        },
+        "2x14": {
+          "en": "A Night In The Medabot Junkyard"
+        },
+        "2x15": {
+          "en": "Once A Medafighter (1)"
+        },
+        "2x16": {
+          "en": "Once A Medafighter (2)"
+        },
+        "2x17": {
+          "en": "Title Flight"
+        },
+        "2x18": {
+          "en": "The Agony of the Cheat"
+        },
+        "2x19": {
+          "en": "It's the Medafighter Way"
+        },
+        "2x20": {
+          "en": "Fall from Grace (1)"
+        },
+        "2x21": {
+          "en": "Fall from Grace (2)"
+        },
+        "2x22": {
+          "en": "Mystery Medafighter Unmasked?"
+        },
+        "2x23": {
+          "en": "The Truth About Charlie"
+        },
+        "2x24": {
+          "en": "Roks Reborn"
+        },
+        "2x25": {
+          "en": "I, Kilobot"
+        },
+        "2x26": {
+          "en": "Thanks for the Memories"
+        },
+        "2x27": {
+          "en": "How Spyke Got His Style Back"
+        },
+        "2x28": {
+          "en": "The Medabot Straight Line Marathon"
+        },
+        "2x29": {
+          "en": "Kung Fu For Thought"
+        },
+        "2x30": {
+          "en": "Erika to the Rescue"
+        },
+        "2x31": {
+          "en": "Rough on a Hot Tin Cat"
         }
       }
     },
@@ -59,11 +152,11 @@
         "1x1": {
           "en": "Jack In! MegaMan!"
         },
-        "1x2": {
-          "en": "Subway Scramble!"
-        },
         "1x3": {
           "en": "Traffic Signal Chaos!"
+        },
+        "1x2": {
+          "en": "Subway Scramble!"
         },
         "1x5": {
           "en": "Robotic Fish Gone Wild!"
@@ -95,11 +188,11 @@
         "1x13": {
           "en": "Wacky Madness & Blazing Battles! (2)"
         },
-        "1x15": {
-          "en": "The Legendary Program Advance!"
-        },
         "1x14": {
           "en": "Street Fight!"
+        },
+        "1x15": {
+          "en": "The Legendary Program Advance!"
         },
         "1x16": {
           "en": "The Solo NetNavis!"
@@ -128,14 +221,14 @@
         "1x24": {
           "en": "Rebuilding MegaMan!"
         },
+        "1x26": {
+          "en": "Bizarre! Mystery of the Ghost Ship!"
+        },
         "1x25": {
           "en": "MegaMan Lives!"
         },
         "1x27": {
           "en": "To Become an Idol!"
-        },
-        "1x26": {
-          "en": "Bizarre! Mystery of the Ghost Ship!"
         },
         "1x28": {
           "en": "MegaMan Stolen!"
@@ -173,38 +266,38 @@
         "1x39": {
           "en": "Guess Who's Coming to NetBattle?!"
         },
-        "1x40": {
-          "en": "Chess Mess!"
-        },
         "1x41": {
           "en": "The Incredible Rush!"
+        },
+        "1x40": {
+          "en": "Chess Mess!"
         },
         "1x42": {
           "en": "Working for Grave!"
         },
-        "1x43": {
-          "en": "Take Me Out to the Ball Game!"
-        },
         "1x44": {
           "en": "KnightMan's Betrayal!"
+        },
+        "1x43": {
+          "en": "Take Me Out to the Ball Game!"
         },
         "1x45": {
           "en": "To the Moon!"
         },
-        "1x46": {
-          "en": "Mr. Wily's Legacy"
-        },
         "1x47": {
           "en": "The NetMobile Grand Prix!"
+        },
+        "1x46": {
+          "en": "Mr. Wily's Legacy"
         },
         "1x48": {
           "en": "The VirusBeast!"
         },
-        "1x49": {
-          "en": "Grave!"
-        },
         "1x50": {
           "en": "Bass!"
+        },
+        "1x49": {
+          "en": "Grave!"
         },
         "1x51": {
           "en": "The End of the End!"
@@ -324,29 +417,29 @@
         "1x2": {
           "pt": "A Viúva Negra."
         },
-        "1x5": {
-          "pt": "A Ameaça de Mysterio."
-        },
         "1x4": {
           "pt": "Doutor Octavius: Armado e Perigoso."
+        },
+        "1x5": {
+          "pt": "A Ameaça de Mysterio."
         },
         "1x6": {
           "pt": "A Picada do Escorpião."
         },
-        "1x7": {
-          "pt": "Kraven O Caçador."
-        },
         "1x8": {
           "pt": "A Roupa Alienígena: Parte 1."
+        },
+        "1x7": {
+          "pt": "Kraven O Caçador."
         },
         "1x9": {
           "pt": "A Roupa Alienígena: Parte 2."
         },
-        "1x10": {
-          "pt": "A Roupa Alienígena: Parte 3."
-        },
         "1x11": {
           "pt": "O Duende Macabro: Parte 1."
+        },
+        "1x10": {
+          "pt": "A Roupa Alienígena: Parte 3."
         },
         "1x12": {
           "pt": "O Duende Macabro: Parte 2."
@@ -372,17 +465,17 @@
         "2x6": {
           "pt": "Morbius (Parte 01)."
         },
-        "2x8": {
-          "pt": "Duelo de Caçadores."
-        },
         "2x7": {
           "pt": "Morbius (Parte 02)."
         },
-        "2x10": {
-          "pt": "O Vampiro Imortal."
+        "2x8": {
+          "pt": "Duelo de Caçadores."
         },
         "2x9": {
           "pt": "Blade O Vampiro Caçador."
+        },
+        "2x10": {
+          "pt": "O Vampiro Imortal."
         },
         "2x11": {
           "pt": "Tabuleta do Tempo."
@@ -513,20 +606,20 @@
         "1x2": {
           "en": "The Journey"
         },
-        "1x3": {
-          "en": "The First Friend"
-        },
         "1x1": {
           "en": "Remnant Island"
+        },
+        "1x3": {
+          "en": "The First Friend"
         },
         "1x5": {
           "en": "Industria"
         },
-        "1x6": {
-          "en": "Dyce's Rebellion"
-        },
         "1x4": {
           "en": "The Barracuda"
+        },
+        "1x6": {
+          "en": "Dyce's Rebellion"
         },
         "1x7": {
           "en": "Chase"
@@ -540,20 +633,20 @@
         "1x10": {
           "en": "Dr. Lao"
         },
-        "1x12": {
-          "en": "Core Block"
-        },
         "1x11": {
           "en": "Flight"
+        },
+        "1x12": {
+          "en": "Core Block"
         },
         "1x13": {
           "en": "High Harbor"
         },
-        "1x15": {
-          "en": "Wasteland"
-        },
         "1x14": {
           "en": "A Day on the Island"
+        },
+        "1x15": {
+          "en": "Wasteland"
         },
         "1x16": {
           "en": "Their Hut"
