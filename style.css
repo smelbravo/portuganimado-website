@@ -247,3 +247,7 @@ dialog.kind-dialog::backdrop{background:#090610bd;backdrop-filter:blur(4px)}
 #introList label{display:grid;grid-template-columns:minmax(0,1fr) 92px;align-items:center;gap:12px;padding:8px 0;border-bottom:1px solid var(--line);overflow-wrap:anywhere}
 #introList input{width:100%}
 #overrideOptions{margin-top:14px}
+
+#watch video.player:fullscreen{border-radius:0;outline:none}
+#watch video.player:fullscreen.idle-controls{cursor:none}
+#watch video.player:fullscreen.idle-controls::-webkit-media-controls{opacity:0}

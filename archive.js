@@ -165,6 +165,7 @@ function mountEpisodes(entry) {
        video=document.createElement("video");
        video.className="player";
        video.controls=true;
+       setupFullscreenControls(video);
        video.playsInline=true;
        let lastTime=0;
        function savePosition(){
@@ -220,6 +221,39 @@ function mountEpisodes(entry) {
    start(Math.max(0,list.findIndex(file=>file.name===saved?.file)));
  };
  draw();
+}
+
+// O foco de teclado pode impedir a ocultação dos controlos nativos no Chromium.
+// Mantemos o foco no vídeo para que os atalhos continuem a funcionar.
+function setupFullscreenControls(video){
+ let timer;
+ function show(){
+   clearTimeout(timer);
+   video.classList.remove("idle-controls");
+ }
+ function schedule(){
+   show();
+   if(!video.matches(":fullscreen") || video.ended || video.error)return;
+   timer=setTimeout(()=>{
+     if(video.matches(":fullscreen") && !video.ended && !video.error){
+       video.classList.add("idle-controls");
+     }
+   },2500);
+ }
+ video.addEventListener("keydown",event=>{
+   if(["ArrowLeft","ArrowRight"," ","k","K"].includes(event.key))schedule();
+   else show();
+ });
+ // Os controlos nativos podem consumir as setas na barra de tempo.
+ video.addEventListener("seeking",()=>{
+   if(!video.matches(":active"))schedule();
+ });
+ for(const type of ["play","pause","fullscreenchange","pointerup","pointermove"]){
+   video.addEventListener(type,schedule);
+ }
+ for(const type of ["ended","pointerdown","focus","blur","error"]){
+   video.addEventListener(type,show);
+ }
 }
 
 function playArchive(){
