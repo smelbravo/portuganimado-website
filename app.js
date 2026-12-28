@@ -58,7 +58,7 @@ function checkAvailability(container,refresh){
 }
 
 function card(e){let saved=favorites.includes(e.id),score=filmRating(e);return '<article class="card"><a href="#titulo/'+encodeURIComponent(e.id)+'" aria-label="Ver ficha de '+esc(e.title)+(availability(e)?' · '+availability(e):'')+'">'+art(e)+'<div class="card-text"><span class="card-title">'+esc(e.title)+'</span><span class="small">'+e.year+' · '+esc(e.type)+(e.quality?' · '+esc(e.quality):'')+'</span>'+(availability(e)?'<span class="small playable" style="display:block">'+availability(e)+'</span>':'')+(score?'<span class="card-rating"><span aria-hidden="true">★</span> '+score+' <span>IMDb</span></span>':'')+'</div></a><button type="button" class="save '+(saved?'saved':'')+'" data-save="'+esc(e.id)+'" aria-label="'+(saved?'Remover dos favoritos':'Adicionar aos favoritos')+'" aria-pressed="'+saved+'">'+(saved?'♥':'♡')+'</button></article>'}
-function rail(title,list,link){const id="rail-"+Math.random().toString(36).slice(2,8);return '<section class="group"><div class="heading"><h2>'+esc(title)+'</h2><div class="rail-actions">'+(link?'<a href="'+link+'">Ver todos</a>':'')+'<button class="arrow" data-scroll="'+id+'" data-dir="-1" aria-label="Anterior">‹</button><button class="arrow" data-scroll="'+id+'" data-dir="1" aria-label="Seguinte">›</button></div></div><div class="rail" id="'+id+'">'+list.map(card).join("")+'</div></section>'}
+function rail(title,list,link){const id="rail-"+Math.random().toString(36).slice(2,8);return '<section class="group"><div class="heading"><h2>'+esc(title)+'</h2><div class="rail-actions">'+(link?'<a href="'+link+'">Ver todos</a>':'')+'<button class="arrow" data-scroll="'+id+'" data-dir="-1" aria-label="Anterior"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 L9 12 L15 18"/></svg></button><button class="arrow" data-scroll="'+id+'" data-dir="1" aria-label="Seguinte"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 L15 12 L9 18"/></svg></button></div></div><div class="rail" id="'+id+'">'+list.map(card).join("")+'</div></section>'}
 function pageHead(t,p){return '<div class="page-head"><h1>'+esc(t)+'</h1><p>'+esc(p)+'</p></div>'}
 function resumeRail(){
   const saved = read("progress", {});
@@ -144,16 +144,62 @@ if(entries.some(e=>e.authorized && e.approved?.length && !metaCache.has(e.id))){
 async function getMeta(e){if(!e.live)return null;if(metaCache.has(e.id))return metaCache.get(e.id);let controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);try{const r=await fetch(A+"/metadata/"+encodeURIComponent(e.id),{signal:controller.signal,credentials:"omit"});if(!r.ok)throw Error("HTTP "+r.status);const j=await r.json();if(j.metadata?.identifier!==e.id)throw Error("Registo inválido");const result={title:j.metadata.title,creator:j.metadata.creator,date:j.metadata.publicdate,license:j.metadata.licenseurl,sound:j.metadata.sound,playable:e.approved?publicVideos(j).filter(file=>e.approved.includes(file.name)):[],files:(j.files||[]).filter(f=>f.source==="original"&&/\.(mkv|mp4|avi|webm|mov|mpeg|mpg|ogv)$/i.test(f.name)).map(f=>({name:f.name,length:Number(f.length)||0,format:f.format,size:Number(f.size)||0})),thumbs:(j.files||[]).filter(f=>f.format==="Thumbnail"&&/\.jpg$/i.test(f.name)).slice(0,6).map(f=>f.name)};metaCache.set(e.id,result);return result}finally{clearTimeout(timeout)}}
 function archiveLink(e,cls="secondary"){return e.live?'<a class="'+cls+'" href="'+A+'/details/'+encodeURIComponent(e.id)+'" target="_blank" rel="noopener noreferrer">Abrir registo no Internet Archive</a>':''}
 function ratingRow(e){let f=filmFor(e),score=filmRating(e),t=[];if(score)t.push('<a class="film-rating imdb" href="https://www.imdb.com/title/'+esc(f.imdb)+'/" rel="noopener noreferrer" target="_blank"><b>IMDb</b><strong>'+score+'</strong><span>/10</span></a>');if(f.rtRating)t.push('<span class="film-rating"><b>Rotten Tomatoes</b><strong>'+esc(f.rtRating)+'</strong></span>');if(f.metaRating)t.push('<span class="film-rating"><b>Metacritic</b><strong>'+esc(f.metaRating)+'</strong></span>');t.push(tmdbLink(e));return t.join("")}
+const galleryImages={
+  "conan-o-rapaz-do-futuro-1978-pt-pt_202612":[
+    {src:"conan-dvd.png",label:"Coleção de seis DVDs"}
+  ]
+};
+
+function pictureViewer(e,large=false){
+  const poster=filmPoster(e)||(e.live?imgURL(e):"");
+  const extra=galleryImages[e.id]||[];
+  const slides=[];
+  if(!large || poster){
+    const cover=large?'<img src="'+esc(poster)+'" alt="Cartaz de '+esc(e.title)+'" onerror="retryCover(this)" referrerpolicy="no-referrer"'+alternativeCover(e)+'>':art(e,false);
+    slides.push(cover+coverSource(e));
+  }
+  for(const image of extra){
+    slides.push('<img src="'+esc(image.src)+'" alt="'+esc(e.title+" — "+image.label)+'"><span class="small">'+esc(image.label)+'</span>');
+  }
+  if(!slides.length)return '<p>Cartaz ainda não disponível.</p>';
+  if(!large && slides.length===1)return slides[0];
+  const frames=slides.map((slide,i)=>'<div class="picture-frame" '+(i?'hidden':'')+'>'+slide+'</div>').join("");
+  const controls=slides.length>1?
+    '<button type="button" class="pic-prev" aria-label="Imagem anterior"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M15 6 L9 12 L15 18"/></svg></button>'+
+    '<button type="button" class="pic-next" aria-label="Imagem seguinte"><svg aria-hidden="true" width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" stroke-width="2.4" stroke-linecap="round" stroke-linejoin="round"><path d="M9 6 L15 12 L9 18"/></svg></button>'+
+    '<span class="small" aria-live="polite">1 / '+slides.length+'</span>':"";
+  return '<div class="pictures '+(large?'large-pictures':'')+'">'+frames+controls+'</div>';
+}
+
+function changePicture(viewer,step){
+  const frames=Array.from(viewer.querySelectorAll(".picture-frame"));
+  const current=frames.findIndex(frame=>!frame.hidden);
+  const next=(current+step+frames.length)%frames.length;
+  frames[current].hidden=true;
+  frames[next].hidden=false;
+  viewer.querySelector("[aria-live]").textContent=(next+1)+" / "+frames.length;
+}
+document.addEventListener("click",event=>{
+  const arrow=event.target.closest(".pic-prev,.pic-next");
+  if(arrow)changePicture(arrow.closest(".pictures"),arrow.matches(".pic-next")?1:-1);
+});
+document.addEventListener("keydown",event=>{
+  const viewer=event.target.closest(".pictures");
+  if(!viewer?.querySelector(".pic-next") || !["ArrowLeft","ArrowRight"].includes(event.key))return;
+  event.preventDefault();
+  changePicture(viewer,event.key==="ArrowRight"?1:-1);
+});
+
 function coverSource(e){const credit=posterCredit(e);return credit?'<a class="small cover-source" href="'+esc(credit.url)+'" target="_blank" rel="noopener noreferrer">Cartaz: '+esc(credit.name)+'</a>':''}
 function detail(e){selectedDetail=e;selectedSeason=1;currentTab=catalogTypes.isSeries(e.format)&&!e.authorized?"Episódios":"Informações";
  const f=filmFor(e);
- main.innerHTML='<div class="wrap"><a class="small" href="'+esc(lastCatalog?.href===location.hash?lastCatalog.hash:"#catalogo")+'">‹ Voltar ao catálogo</a><div class="details-top"><div id="detailCover">'+art(e,false)+coverSource(e)+'</div><div><span class="tag">'+esc(e.source)+'</span><span class="tag">'+esc(e.lang)+'</span><h1>'+esc(e.title)+'</h1><div class="small" id="detailLine">'+e.year+' · '+e.type+' · '+esc(e.genre)+' · '+e.format+(e.quality?' · '+e.quality:'')+(f.runtime?' · '+esc(f.runtime):'')+'</div><div id="filmRatings" class="rating-row">'+ratingRow(e)+'</div><div class="actions">'+(e.authorized?'<button class="primary" data-play>▶ Ver agora</button>':e.live?archiveLink(e,"primary"):'<button class="primary" data-tabjump="Informações">Consultar ficha</button>')+'<button id="detailSave" class="secondary" data-save="'+esc(e.id)+'">'+(favorites.includes(e.id)?'♥ Guardado':'♡ Guardar')+'</button>'+(e.live?'<button class="secondary" data-tabjump="Fonte">Fonte e metadados</button>':'')+'</div><p id="filmSynopsis">'+esc(filmDescription(e))+'</p>'+(!e.authorized&&e.live?'<p class="stream-status">Reprodução no site ainda indisponível para este título.</p>':'')+'</div></div>'+(e.authorized?'<div id="watch" class="box stream-panel"><h2>Ver no Portuganimado</h2><p class="small">Streaming direto através da API do Internet Archive.</p><div class="stream-placeholder"><button class="primary" data-play>▶ Começar a ver</button></div><p id="streamStatus" aria-live="polite" class="small">Escolhe um vídeo para começar.</p></div>':'')+'<div class="tabs" role="tablist">'+(catalogTypes.isSeries(e.format)&&!e.authorized?["Episódios"]:[]).concat(["Informações","Galeria","Extras","Fonte"]).map(t=>'<button role="tab" data-tab="'+t+'">'+t+'</button>').join("")+'</div><section id="detailContent" role="tabpanel"></section></div>';
+ main.innerHTML='<div class="wrap"><a class="small" href="'+esc(lastCatalog?.href===location.hash?lastCatalog.hash:"#catalogo")+'">‹ Voltar ao catálogo</a><div class="details-top"><div id="detailCover">'+pictureViewer(e)+'</div><div><span class="tag">'+esc(e.source)+'</span><span class="tag">'+esc(e.lang)+'</span><h1>'+esc(e.title)+'</h1><div class="small" id="detailLine">'+e.year+' · '+e.type+' · '+esc(e.genre)+' · '+e.format+(e.quality?' · '+e.quality:'')+(f.runtime?' · '+esc(f.runtime):'')+'</div><div id="filmRatings" class="rating-row">'+ratingRow(e)+'</div><div class="actions">'+(e.authorized?'<button class="primary" data-play>▶ Ver agora</button>':e.live?archiveLink(e,"primary"):'<button class="primary" data-tabjump="Informações">Consultar ficha</button>')+'<button id="detailSave" class="secondary" data-save="'+esc(e.id)+'">'+(favorites.includes(e.id)?'♥ Guardado':'♡ Guardar')+'</button>'+(e.live?'<button class="secondary" data-tabjump="Fonte">Fonte e metadados</button>':'')+'</div><p id="filmSynopsis">'+esc(filmDescription(e))+'</p>'+(!e.authorized&&e.live?'<p class="stream-status">Reprodução no site ainda indisponível para este título.</p>':'')+'</div></div>'+(e.authorized?'<div id="watch" class="box stream-panel"><h2>Ver no Portuganimado</h2><p class="small">Streaming direto através da API do Internet Archive.</p><div class="stream-placeholder"><button class="primary" data-play>▶ Começar a ver</button></div><p id="streamStatus" aria-live="polite" class="small">Escolhe um vídeo para começar.</p></div>':'')+'<div class="tabs" role="tablist">'+(catalogTypes.isSeries(e.format)&&!e.authorized?["Episódios"]:[]).concat(["Informações","Galeria","Extras","Fonte"]).map(t=>'<button role="tab" data-tab="'+t+'">'+t+'</button>').join("")+'</div><section id="detailContent" role="tabpanel"></section></div>';
  mountEpisodes(e);
  syncOpenTitles();
  renderTab();let token=routeToken;refreshFilm(e).then(()=>{if(token!==routeToken||selectedDetail!==e)return;updateFilmDetails(e)});
 }
 function updateFilmDetails(e){
- let r=document.getElementById("filmRatings");if(r)r.innerHTML=ratingRow(e);let h=document.getElementById("filmSynopsis");if(h)h.textContent=filmDescription(e);let c=document.getElementById("detailCover");if(c)c.innerHTML=art(e,false)+coverSource(e);if(currentTab==="Informações"||currentTab==="Galeria")renderTab()
+ let r=document.getElementById("filmRatings");if(r)r.innerHTML=ratingRow(e);let h=document.getElementById("filmSynopsis");if(h)h.textContent=filmDescription(e);let c=document.getElementById("detailCover");if(c)c.innerHTML=pictureViewer(e);if(currentTab==="Informações"||currentTab==="Galeria")renderTab()
 }
 function infoTab(e){
  let f=filmFor(e),genres=(f.genres||[]).map(g=>filmGenres[g]||g).join(", ");
@@ -173,7 +219,10 @@ if(tab==="Extras"){
     '<p class="small">Ainda não há trailer aprovado para este título.</p><a class="secondary" href="#pedidos">Sugerir material</a></div>';
   return;
 }
-if(tab==="Galeria"){let url=filmPoster(e)||(e.live?imgURL(e):"");dc.innerHTML='<div class="box"><h3>Cartaz</h3>'+(url?'<div class="gallery"><img src="'+esc(url)+'" alt="Cartaz de '+esc(e.title)+'" onerror="retryCover(this)" referrerpolicy="no-referrer"'+alternativeCover(e)+'></div>'+coverSource(e):'<p>Cartaz ainda não disponível.</p>')+'</div>';return}
+if(tab==="Galeria"){
+  dc.innerHTML='<div class="box"><h3>Galeria</h3>'+pictureViewer(e,true)+'</div>';
+  return;
+}
 if(tab==="Fonte"){dc.innerHTML='<div class="box"><h3>Integração Internet Archive</h3><p>'+esc(e.source)+'</p>'+(e.live?'<p class="small" id="apiState">A consultar os metadados públicos…</p>':'<p>Referência de exemplo, sem ligação a ficheiros de reprodução.</p>')+'<p class="notice">A existência de um registo público não confirma por si só direitos de distribuição. A reprodução integrada está disponível para os conteúdos validados.</p>'+(e.authorized?'<div class="actions"><button class="primary" data-play>▶ Reproduzir</button><a class="secondary" target="_blank" rel="noopener" href="'+A+'/details/'+e.id+'">Página original e downloads</a></div>':e.live?'<div class="actions">'+archiveLink(e,"primary")+'<a class="secondary" target="_blank" rel="noopener" href="'+profile+'">Consultar perfil de origem</a></div>':'<a class="secondary" target="_blank" rel="noopener" href="https://portuganimado.wixsite.com/portuganimado-1">Consultar site original</a>')+'</div>';if(!e.live)return;try{let m=await getMeta(e);if(token!==routeToken||tab!==currentTab)return;const st=document.getElementById("apiState");if(st)st.textContent="API ligada · "+m.files.length+" ficheiros de vídeo identificados nos metadados · "+(m.creator||"Criador por confirmar")}catch{if(token===routeToken&&tab===currentTab&&document.getElementById("apiState"))document.getElementById("apiState").textContent="API temporariamente indisponível neste navegador. O catálogo de referência continua acessível."}return}
 if(tab==="Episódios"){dc.innerHTML='<div class="box"><div class="heading"><h3>Temporadas e episódios</h3><label>Temporada<select id="season">'+Array.from({length:Math.max(1,e.seasons)},(_,i)=>'<option value="'+(i+1)+'" '+(selectedSeason===i+1?"selected":"")+'>'+ (i+1)+'</option>').join("")+'</select></label></div><p id="episodes">A consultar a lista de ficheiros…</p><p class="notice">Os nomes e durações são metadados de inventário. Os episódios são organizados através dos metadados do Internet Archive. A disponibilidade de reprodução é verificada separadamente.</p></div>';document.getElementById("season").onchange=x=>{selectedSeason=+x.target.value;renderTab()};let list=[],state="";try{let m=await getMeta(e);list=m?.files||[];state="Metadados atualizados através da API."}catch{if(e.id==="medabots-1999-temporadas-1-e-2-pt-pt"){list=Array.from({length:8},(_,i)=>({name:"Medabots.S01E"+String(i+1).padStart(2,"0")+".DVDRip",length:1282}));state="Cópia de referência: os 8 ficheiros observados durante a análise. API indisponível."}else state="API indisponível. Não existem episódios confirmados neste momento."}if(token!==routeToken||tab!==currentTab||requestedSeason!==selectedSeason)return;let box=document.getElementById("episodes");if(!box)return;let rows=list.map(file=>{const parsed=episodeInfo(file);return {...parsed,season:parsed.season||1,episode:parsed.number}}).filter(f=>f.season===selectedSeason).sort((a,b)=>(a.episode??9999)-(b.episode??9999)||a.name.localeCompare(b.name,"pt",{numeric:true}));box.outerHTML='<div id="episodes"><p class="small">'+esc(state)+'</p>'+(rows.length?rows.map((f,i)=>'<div class="episode"><span class="ep-num">'+String(f.episode||i+1).padStart(2,"0")+'</span><div class="ep-name"><strong>'+(f.episode!==null?esc(episodeNames.title(e,f)):"Ficheiro "+(i+1))+'</strong><div class="small">'+esc(f.name)+' '+(f.length?' · '+Math.round(f.length/60)+' min':'')+'</div></div><span class="small episode-state">Sem streaming</span></div>').join(""):'<div class="empty">Ainda não foi identificado nenhum episódio desta temporada.</div>')+'</div>'}}
 function showPlayer(){if(selectedDetail?.approved)return playArchive(selectedDetail)}
@@ -349,7 +398,7 @@ if(!write("favorites",next)){
 favorites=next;
 document.querySelectorAll("[data-save]").forEach(x=>{if(x.dataset.save===id){x.classList.toggle("saved",yes);x.setAttribute("aria-pressed",yes);if(x.id!=="detailSave")x.setAttribute("aria-label",yes?"Remover dos favoritos":"Adicionar aos favoritos");x.textContent=x.id==="detailSave"?(yes?"♥ Guardado":"♡ Guardar"):(yes?"♥":"♡")}});notify(yes?"Guardado nos favoritos":"Removido dos favoritos");if(location.hash==="#favoritos")route()}else if(b.dataset.scroll){let rail=document.getElementById(b.dataset.scroll);rail.scrollBy({left:Number(b.dataset.dir)*rail.clientWidth*.85,behavior:"smooth"})}else if(b.dataset.tab)selectTab(b.dataset.tab);else if(b.dataset.tabjump){selectTab(b.dataset.tabjump);document.querySelector(".tabs").scrollIntoView({behavior:"smooth",block:"start"})}else if(b.hasAttribute("data-play"))showPlayer();else if(b.dataset.vote){let id=b.dataset.vote;votes=votes.includes(id)?votes.filter(x=>x!==id):[...votes,id];const stored=write("votes",votes);req();if(stored)notify("Voto de teste atualizado")}});
 document.getElementById("closeModal").onclick=()=>modal.close();modal.addEventListener("close",()=>{document.getElementById("modalBody").innerHTML=""});modal.addEventListener("click",e=>{if(e.target===modal)modal.close()});
-document.addEventListener("keydown",ev=>{if(!tv||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(ev.key))return;
+document.addEventListener("keydown",ev=>{if(ev.defaultPrevented||!tv||!["ArrowLeft","ArrowRight","ArrowUp","ArrowDown"].includes(ev.key))return;
 const cur = document.activeElement;
 if(cur.matches("textarea,video") || ev.altKey || ev.ctrlKey || ev.metaKey) return;
 // As setas horizontais editam texto e as verticais mudam a opção.

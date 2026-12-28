@@ -264,3 +264,41 @@ dialog.kind-dialog::backdrop{background:#090610bd;backdrop-filter:blur(4px)}
 
 .dub-sheet dl>div[hidden]{display:none}
 .dub-sheet button{margin:0 10px 10px 0}
+
+.pictures{position:relative;text-align:center;--picture-height:min(357px,calc((100vw - 120px)*1.5))}
+.picture-frame>img{display:block;width:100%;height:var(--picture-height);object-fit:contain;border-radius:14px;margin-bottom:8px}
+.large-pictures{--picture-height:min(60vh,520px);max-width:760px;margin:auto}
+.pictures button{
+  position:absolute;
+  top:calc(var(--picture-height)/2);
+  transform:translateY(-50%);
+  display:grid;
+  place-items:center;
+  padding:0;
+  width:40px;
+  height:40px;
+  border:0;
+  background:transparent;
+  color:white;
+  z-index:2;
+}
+.pictures button::before{
+  content:"";
+  position:absolute;
+  width:28px;
+  height:28px;
+  border-radius:50%;
+  background:#161422dc;
+  border:1px solid #ffffff36;
+  box-shadow:0 2px 6px #0003;
+}
+.pictures button svg{position:relative;pointer-events:none}
+.large-pictures button::before{width:36px;height:36px}
+.large-pictures button svg{width:22px;height:22px}
+.pictures button:hover::before,.pictures button:focus-visible::before{background:var(--primary)}
+.pic-prev{left:-20px}
+.pic-next{right:-20px}
+.large-pictures .pic-prev{left:0}
+.large-pictures .pic-next{right:0}
+.pictures [aria-live]{display:block;margin-top:6px}
+@media(max-width:620px){#detailCover .pictures{--picture-height:232.5px}}
