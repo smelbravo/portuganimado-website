@@ -23,18 +23,50 @@ function dubFields(raw){
    const value=raw.match(new RegExp("^\\|\\s*"+key+"\\s*=([^\\n]+)","im"))?.[1];
    if(value && wikiText(value)) fields.push([label,wikiText(value)]);
  }
- let edition="",table=false;
- for(const line of raw.split("\n")){
-   const heading=line.match(/^===\s*([^=]+?)\s*===$/);
-   if(/^==[^=]/.test(line))edition="";
-   if(heading) edition=wikiText(heading[1]);
-   if(/^!\s*(voz|dobrador|ator|actriz|atriz)/i.test(line))table=true;
-   if(/^\|}/.test(line))table=false;
-   if(!table || !/^\|(?:\s*rowspan="\d+"\s*\|)?\s*\[\[/.test(line))continue;
-   const actor=wikiText(line.replace(/^\|(?:\s*rowspan="\d+"\s*\|)?/,""));
-   if(actor && !fields.some(([,v])=>v===actor)) fields.push([edition?"Voz · "+edition:"Voz",actor]);
-   if(fields.length>=200)break;
+ let edition="",columns=[],cells=[],pending=new Map(),inTable=false;
+ function finishRow(){
+   if(!cells.length)return;
+   const values=[];
+   for(let i=0;i<columns.length;i++){
+     if(pending.has(i)){
+       const span=pending.get(i);
+       values.push(span.value);
+       if(--span.left===0)pending.delete(i);
+     }else{
+       const cell=cells.shift()||"";
+       const span=Number(cell.match(/rowspan\s*=\s*["']?(\d+)/i)?.[1]);
+       const value=wikiText(cell.replace(/^[^|[\]]*=[^|]*\|/,""));
+       values.push(value);
+       if(span>1)pending.set(i,{value,left:span-1});
+     }
+   }
+   cells=[];
+   const character=values[columns.findIndex(c=>/personage|papel|função/i.test(c))];
+   columns.forEach((column,i)=>{
+     if(!/^(voz|vozes|dobrador|ator|actriz|atriz|intérprete|elenco)/i.test(column)||!values[i])return;
+     const label=["Voz",edition,column.replace(/^voz(es)?\s*/i,"")].filter(Boolean).join(" · ");
+     fields.push([label,values[i],character||""]);
+   });
  }
+ for(const line of raw.split(/\r?\n/).map(x=>x.trim())){
+   const heading=line.match(/^={2,}\s*([^=]+?)\s*={2,}$/);
+   if(heading)edition=wikiText(heading[1]);
+   if(line.startsWith("{|")){
+     inTable=true;
+     columns=[];
+     pending.clear();
+   }else if(inTable && /^\|[-}]/.test(line)){
+     finishRow();
+     if(line.startsWith("|}"))inTable=false;
+   }else if(inTable && line.startsWith("!") && !cells.length){
+     for(const header of line.slice(1).split(/!!|\|\|/)){
+       columns.push(wikiText(header.replace(/^[^|]*=[^|]*\|/,"")));
+     }
+   }else if(inTable && /^\|(?!\+)/.test(line)){
+     cells.push(...line.slice(1).split("||"));
+   }
+ }
+ finishRow();
  return fields;
 }
 
@@ -67,13 +99,41 @@ async function loadDubbing(e,container){
    const rows=await dubbingCredits(page);
    if(!box.isConnected)return;
    status.textContent=rows.length?"Créditos da obra por edição, segundo a Wiki Dobragens Portuguesas. A edição do vídeo pode variar.":"Consulta a ficha da Wiki para ver os créditos.";
-   for(const [key,value] of rows.slice(0,12)){
+   const toggle=document.createElement("button");
+   toggle.className="secondary";
+   toggle.type="button";
+   const cast=document.createElement("dl");
+   cast.className="movie-info cast-list";
+   for(const [key,value,character] of rows){
      const dt=document.createElement("dt"),dd=document.createElement("dd");
-     dt.textContent=key;
+     const voice=key.startsWith("Voz");
+     dt.textContent=voice ? character || "Personagem por identificar" : key;
+     if(voice && key!=="Voz"){
+       const note=document.createElement("small");
+       note.textContent=key.slice(6);
+       dt.append(note);
+     }
      dd.textContent=value;
      const row=document.createElement("div");
      row.append(dt,dd);
-     box.querySelector("dl").append(row);
+     (voice?cast:box.querySelector("dl")).append(row);
+   }
+   if(cast.childElementCount){
+     const title=document.createElement("h4");
+     title.textContent="Personagem e voz portuguesa";
+     box.querySelector("a").before(title,cast);
+   }
+   const extra=[...box.querySelectorAll(".dub-sheet dl:first-of-type > div")].slice(2);
+   extra.push(...Array.from(cast.children).slice(3));
+   if(extra.length){
+     function expand(open){
+       for(const row of extra)row.hidden=!open;
+       toggle.setAttribute("aria-expanded",String(open));
+       toggle.textContent=open?"Ver menos":"Ver mais";
+     }
+     expand(false);
+     toggle.onclick=()=>expand(toggle.getAttribute("aria-expanded")!=="true");
+     box.querySelector("a").before(toggle);
    }
  }catch{
    dubRequests.delete(page.page);
