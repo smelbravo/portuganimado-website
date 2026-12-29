@@ -21,18 +21,18 @@ function installArchive(record) {
  const episodeTitles=record.episodeTitles||{};
  const base=archiveDefaults.get(id);
  const automatic=catalogTypes.automatic(film||filmData[id],base);
- const classification={format:record.format||automatic.format,type:record.category||automatic.category};
+ const classification={seasonNames:record.seasonNames||{},format:record.format||automatic.format,type:record.category||automatic.category};
  const entry = {id,title,year:record.year,...classification,
    genre:film?.genres?.[0] || "Outro",desc:record.description,quality:"",seasons:1,
-   tone:"#5f566c",source:"Internet Archive",lang:record.language||"Idioma por confirmar",live:true,
+   tone:"#5f566c",source:"Internet Archive",lang:record.language||base?.lang||"Idioma por confirmar",live:true,
    authorized:files.length>0,approved:files,episodeTitles,i:-1};
  const index = entries.findIndex(item => item.id===id);
  if(index<0) entries.unshift(entry);
  else if(!film) {
-   entries[index]={...entries[index],...classification,authorized:files.length>0,approved:files,episodeTitles};
+   entries[index]={...entries[index],...classification,lang:entry.lang,authorized:files.length>0,approved:files,episodeTitles};
    return;
  }
- else entries[index]={...entries[index],title,year:record.year,desc:record.description,...classification,authorized:entry.authorized,approved:files,episodeTitles};
+ else entries[index]={...entries[index],title,year:record.year,desc:record.description,...classification,lang:entry.lang,authorized:entry.authorized,approved:files,episodeTitles};
  filmData[id]={...film,overviewPT:record.description};
 }
 
@@ -44,7 +44,7 @@ function episodeList(files) {
 }
 
 function episodeLabel(file,entry) {
- return file.number===null?file.name:"T"+file.season+" · "+episodeNames.title(entry,file);
+ return file.number===null?file.name:(entry.seasonNames?.[file.season]||"T"+file.season)+" · "+episodeNames.title(entry,file);
 }
 
 function listCount(files){return files.length===1?"1 vídeo":files.length+" vídeos"}
@@ -105,7 +105,7 @@ function mountEpisodes(entry) {
    cards.replaceChildren();
    for(const n of new Set(list.map(f=>f.season))){
      const tab=document.createElement("button");
-     tab.textContent=n?"Temporada "+n:"Vídeos";
+     tab.textContent=n?episodeNames.displaySeason(entry,n):"Vídeos";
      tab.setAttribute("aria-pressed",n===season);
      tab.onclick=()=>{season=n;draw();seasons.querySelector('[aria-pressed=true]').focus({preventScroll:true})};
      seasons.append(tab);

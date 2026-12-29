@@ -1,5 +1,9 @@
 // O mesmo identificador de temporada/episódio é usado no editor, no leitor e no Actions.
 globalThis.episodeNames=(()=>{
+ // Manter a chave original para os metadados da franquia e os títulos do editor.
+ function displaySeason(record,season){
+   return record.seasonNames?.[season] || "Temporada "+season;
+ }
  function info(file){
    const match=file.name.match(/(?:^|[^a-z0-9])(?:[st](\d{1,3})[._ -]*)?e(\d{1,4})(?!\d)/i)
      ||file.name.match(/(?:^|[^\d])(\d{1,3})x(\d{1,4})(?!\d)/i);
@@ -60,5 +64,5 @@ globalThis.episodeNames=(()=>{
    if(!item)return null;
    return validate(item.episodeTitles??{},entry.approved);
  }
- return {info,clean,key,automatic,title,numbered,validate,readTitles};
+ return {displaySeason,info,clean,key,automatic,title,numbered,validate,readTitles};
 })();

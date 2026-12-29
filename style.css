@@ -302,3 +302,6 @@ dialog.kind-dialog::backdrop{background:#090610bd;backdrop-filter:blur(4px)}
 .large-pictures .pic-next{right:0}
 .pictures [aria-live]{display:block;margin-top:6px}
 @media(max-width:620px){#detailCover .pictures{--picture-height:232.5px}}
+
+/* O foco de navegacao anuncia o titulo sem desenhar uma caixa sobre o texto. */
+#main h1[tabindex="-1"]:focus{outline:none}

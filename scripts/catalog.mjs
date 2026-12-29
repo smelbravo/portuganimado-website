@@ -50,7 +50,7 @@ export async function save(req,res,port) {
       body+=chunk;
       if(body.length>500000) throw Error();
     }
-    const {id,title,year,description,film,files,previous,episodeTitles,action,format,category,extras,introSeconds,episodeIntros}=JSON.parse(body);
+    const {id,title,year,description,film,files,language,seasonNames,previous,episodeTitles,action,format,category,extras,introSeconds,episodeIntros}=JSON.parse(body);
     if(!/^[\w][\w.-]{0,99}$/.test(id))throw Error();
     const source=(await fs.readFile(file,'utf8')).trim();
     if(!source.startsWith(prefix)) throw Error();
@@ -75,6 +75,24 @@ export async function save(req,res,port) {
       record=withEpisodeTitles({...items[index],id,title,year,description,film,files},episodeTitles??items[index]?.episodeTitles??{});
       if(format!==undefined || category!==undefined)
         record=globalThis.catalogTypes.classify(record,format===undefined?record.format??null:format,category===undefined?record.category??null:category);
+    }
+    if(language!==undefined || (!action && !record.language)){
+      const value=language===undefined?"PT-PT":language;
+      if(typeof value!=="string" || !value.trim() || value.length>40 || /[<>\r\n]/.test(value))throw Error();
+      record.language=value.trim();
+    }
+    if(seasonNames!==undefined || record.seasonNames){
+      const available=new Set([...episodeNames.numbered(record.files).values()].map(f=>String(f.season)));
+      const names=seasonNames??record.seasonNames;
+      if(!names || typeof names!=="object" || Array.isArray(names))throw Error();
+      const valid=[];
+      for(const [key,name] of Object.entries(names)){
+        if(!available.has(key))continue;
+        if(typeof name!=="string" || name.length>80 || /[<>\r\n]/.test(name))throw Error();
+        if(name.trim())valid.push([key,name.trim()]);
+      }
+      if(valid.length)record.seasonNames=Object.fromEntries(valid);
+      else delete record.seasonNames;
     }
     if(record.episodeIntros){
       const valid=Object.entries(record.episodeIntros).filter(([name])=>record.files.includes(name));

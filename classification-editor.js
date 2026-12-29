@@ -28,7 +28,7 @@ function updateKindShortcut(group,item){
    button.className="secondary edit-kind";
    group.append(button);
  }
- button.textContent=item.format+" · "+item.type+"  ✎";
+ button.textContent=item.lang+" · "+item.format+" · "+item.type+"  ✎";
  button.setAttribute("aria-label","Formato e tipo de "+item.title);
  button.onclick=()=>openClassification(item,group);
 }
@@ -40,13 +40,16 @@ function openClassification(entry,group){
  const previous=structuredClone(record);
  const kind=field("quickKind"),type=field("quickCategory");
  selectClassification(record,kind.id,type.id);
+ const language=field("quickLanguage");
+ language.value=record.language||entry.lang||"PT-PT";
+ language.oninput=refresh;
  field("kindTitle").textContent=entry.title;
  let saving=false;
  function refresh(){
    const {format,category}=classificationValues(kind.id,type.id);
    field("kindSummary").textContent="No catálogo: "+(format||auto.format)+" · "+(category||auto.category)+
      ". Em automático: "+auto.format+" · "+auto.category+".";
-   save.disabled=saving||!localEditor||(format===(previous.format??null)&&category===(previous.category??null));
+   save.disabled=saving||!localEditor||!language.value.trim()||(language.value.trim()===previous.language && format===(previous.format??null)&&category===(previous.category??null));
  }
  kind.onchange=type.onchange=refresh;
  status.textContent=localEditor?"O vídeo, as autorizações e os títulos dos episódios são preservados.":"Abre o editor local para guardar as alterações.";
@@ -60,7 +63,7 @@ function openClassification(entry,group){
    try{
      const values=classificationValues(kind.id,type.id);
      const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({action:"classification",id:record.id,previous,...values})});
+       body:JSON.stringify({action:"classification",id:record.id,previous,language:language.value.trim(),...values})});
      if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor antes de guardar.");
      if(!response.ok)throw Error("Não foi possível guardar. Confirma que abriste o editor local atualizado.");
      const saved=await response.json();

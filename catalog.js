@@ -1,6 +1,10 @@
 window.archiveCatalog = [
   {
     "id": "power-rangers-operacao-overdrive-2007-pt-pt",
+    "language": "PT-PT",
+    "seasonNames": {
+      "15": "Temporada 1"
+    },
     "title": "Power Rangers: Operação Overdrive",
     "year": "2007",
     "description": "Um grupo de jovens é recrutado pelo aventureiro e milionário Andrew Hartford para encontrar as joias perdidas da Coroa Aurora, um poderoso artefato capaz de conceder poderes extraordinários. Equipados com tecnologia avançada e poderes especiais, os Power Rangers viajam pelo mundo, explorando ruínas antigas e enfrentando forças malignas que pretendem apoderar-se das joias.",

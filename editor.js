@@ -65,6 +65,7 @@ function showMatch(){
  const film=results[matches.value] && applyRatings({...results[matches.value]});
  field("summary").textContent=film ? [film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",film.tmdbRating?"TMDB "+film.tmdbRating+"/10":"",film.rtRating?"Rotten Tomatoes "+film.rtRating:"",film.metaRating?"Metacritic "+film.metaRating:"",film.overviewPT].filter(Boolean).join(" · ") : draft.description;
  previewClassification(film);
+ field("language").value=draft.previous?.language||entries.find(e=>e.id===draft.id)?.lang||"PT-PT";
  field("description").value=draft.description;
  field("year").value=String(film?.releaseInfo||"").match(/^\d{4}/)?.[0]||"—";
  const image=field("poster");
@@ -81,7 +82,7 @@ field("videos").onchange=updateDraftTitles;
 field("editDraftTitles").onclick=()=>{
  const film=results[matches.value]||{type:"series"};
  const files=selectedVideos();
- const record={id:draft.id,title:draft.title,files,episodeTitles:draft.episodeTitles??draft.previous?.episodeTitles};
+ const record={id:draft.id,title:draft.title,files,seasonNames:draft.seasonNames??draft.previous?.seasonNames,episodeTitles:draft.episodeTitles??draft.previous?.episodeTitles};
  openEpisodeEditor(record,film,true);
 };
 
@@ -162,7 +163,7 @@ field("save").onclick=async()=>{
  button.disabled=true;
  try{
    const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({...draft,film,files,year,episodeTitles,...classificationValues("kind","category")})});
+     body:JSON.stringify({...draft,language:field("language").value.trim()||"PT-PT",film,files,year,episodeTitles,...classificationValues("kind","category")})});
    if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor.");
    if(!response.ok)throw Error("Abre o editor local através de npm start.");
    const record=await response.json();

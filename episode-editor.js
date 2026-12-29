@@ -34,6 +34,9 @@ function openEpisodeEditor(record,film,inDraft=false){
  const numbered=episodeNames.numbered(record.files);
  const initial=titlesForFiles(record.episodeTitles,record.files);
  const edits={...initial};
+ const names={...record.seasonNames};
+ const nameField=field("seasonName");
+ const changesCount=()=>changed().length+[...seasons].filter(n=>names[n]!==record.seasonNames?.[n]).length;
  const item=applyRatings({...film});
  const lines=[];
  let saving=false;
@@ -44,7 +47,7 @@ function openEpisodeEditor(record,film,inDraft=false){
  search.value=filter.value="";
  season.replaceChildren();
  const seasons=new Set(Array.from(numbered.values(),f=>f.season));
- for(const n of [...seasons].sort((a,b)=>a-b))season.add(new Option("Temporada "+n,n));
+ for(const n of [...seasons].sort((a,b)=>a-b))season.add(new Option(episodeNames.displaySeason(record,n),n));
  if(seasons.size>1)season.add(new Option("Todas as temporadas",""));
  rows.replaceChildren(section);
  feedback.textContent=localEditor?"":"Pré-visualização. Abre o atalho local para guardar as alterações.";
@@ -52,11 +55,25 @@ function openEpisodeEditor(record,film,inDraft=false){
  refresh.disabled=false;
 
  function updateCount(){
-   const changes=changed().length;
+   const changes=changesCount();
    const shown=lines.filter(line=>!line.row.hidden).length;
    field("episodeCount").textContent=shown+" de "+lines.length+" episódios · "+changes+(changes===1?" alteração":" alterações");
    save.disabled=saving || !changes || !localEditor;
  }
+ function showSeasonName(){
+   nameField.disabled=!season.value || !localEditor;
+   nameField.value=names[season.value]||"";
+   nameField.placeholder=season.value?"Temporada "+season.value:"Escolhe uma temporada";
+ }
+ nameField.oninput=()=>{
+   const n=season.value;
+   if(!n)return;
+   if(nameField.value.trim())names[n]=nameField.value.trim();
+   else delete names[n];
+   season.selectedOptions[0].textContent=names[n]||"Temporada "+n;
+   updateCount();
+ };
+ showSeasonName();
  function filterRows(){
    const query=fold(search.value.trim());
    for(const line of lines){
@@ -85,7 +102,7 @@ function openEpisodeEditor(record,film,inDraft=false){
    row.innerHTML='<div class="episode-reference"><strong></strong><span></span><small></small></div>'+
      '<div class="episode-edit"><input type="text" maxlength="180" autocomplete="off" placeholder="Escrever título em PT-PT"><div>'+
      '<button type="button" class="episode-reset">Automático</button><a target="_blank" rel="noopener noreferrer">Pesquisar ↗</a></div></div>';
-   const label="T"+file.season+" · Episódio "+file.number;
+   const label=episodeNames.displaySeason(record,file.season)+" · Episódio "+file.number;
    const input=row.querySelector("input"),reset=row.querySelector("button");
    row.querySelector("strong").textContent=label;
    input.setAttribute("aria-label","Título personalizado · "+label);
@@ -117,7 +134,7 @@ function openEpisodeEditor(record,film,inDraft=false){
  const empty=document.createElement("p");
  empty.textContent="Não há episódios para este filtro.";
  rows.append(empty);
- search.oninput=filter.onchange=season.onchange=filterRows;
+ search.oninput=filter.onchange=season.onchange=()=>{showSeasonName();filterRows()};
  refresh.onclick=async()=>{
    refresh.disabled=true;
    feedback.textContent="A consultar os títulos das APIs…";
@@ -136,17 +153,18 @@ function openEpisodeEditor(record,film,inDraft=false){
    }finally{if(rows.firstChild===section)refresh.disabled=false}
  };
  function leave(){
-   if(!saving && (!changed().length || confirm("Descartar os títulos que ainda não guardaste?")))dialog.close();
+   if(!saving && (!changesCount() || confirm("Descartar os títulos que ainda não guardaste?")))dialog.close();
  }
  dialog.oncancel=event=>{event.preventDefault();leave()};
  field("leaveEpisodes").onclick=leave;
  save.onclick=async()=>{
-   if(saving || !localEditor || !changed().length)return;
+   if(saving || !localEditor || !changesCount())return;
    let titles;
    try{titles=episodeNames.validate(edits,record.files)}
    catch{feedback.textContent="Usa um título de até 180 caracteres, sem quebras de linha.";return}
-   const count=changed().length;
+   const count=changesCount();
    if(inDraft){
+     draft.seasonNames=names;
      draft.episodeTitles={...draft.previous?.episodeTitles,...draft.episodeTitles};
      for(const key of numbered.keys())delete draft.episodeTitles[key];
      Object.assign(draft.episodeTitles,titles);
@@ -160,13 +178,15 @@ function openEpisodeEditor(record,film,inDraft=false){
    feedback.textContent="A guardar os títulos…";
    try{
      const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({action:"episodeTitles",id:record.id,previous:record,episodeTitles:titles})});
+       body:JSON.stringify({action:"episodeTitles",id:record.id,previous:record,seasonNames:names,episodeTitles:titles})});
      if(response.status===409)throw Error("O catálogo mudou. Copia as traduções e recarrega o editor antes de guardar.");
      if(!response.ok)throw Error("Não foi possível guardar. Confirma que abriste o editor local atualizado.");
      const saved=await response.json();
      delete record.episodeTitles;
+     delete record.seasonNames;
      Object.assign(record,saved);
      const entry=entries.find(e=>e.id===record.id);
+     entry.seasonNames=record.seasonNames||{};
      entry.episodeTitles=record.episodeTitles||{};
      clearReview();
      dialog.close();
