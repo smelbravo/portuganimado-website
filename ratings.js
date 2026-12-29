@@ -40,6 +40,10 @@ function applyRatings(film){
  const data=sharedRatings.get(film.imdb);
  if(!data)return film;
  const update={...data};
+ if(film.tmdbSeason && !film.tmdbOverride && film.tmdbSeason!==data.tmdbSeason){
+   delete update.tmdbId;
+   delete update.tmdbRating;
+ }
  if(film.tmdbOverride){
    delete update.tmdbId;
    if(data.tmdbId!==film.tmdbOverride.id || film.tmdbOverride.kind!==(film.type==="series"?"tv":"movie")){
@@ -66,7 +70,7 @@ function useSnapshot(snapshot){
 
 async function loadRatings(){
  try{
-   const url=ratingsURL+"?day="+new Date().toISOString().slice(0,10);
+   const url=ratingsURL+"?v=season15&day="+new Date().toISOString().slice(0,10);
    return useSnapshot(await requestJSON(url));
  }catch{return false}
 }

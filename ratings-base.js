@@ -1,6 +1,13 @@
 window.publicFilmRatings = {
   "updated": "2026-12-26",
   "items": {
+    "tt0784920": {
+      "tmdbId": 2328,
+      "tmdbSeason": 15,
+      "tmdbRating": "9.5",
+      "omdb": true,
+      "imdbRating": "5.5"
+    },
     "tt0293731": {
       "tmdbId": 11235,
       "tmdbRating": "8.3",
