@@ -1,5 +1,40 @@
 window.archiveCatalog = [
   {
+    "id": "power-rangers-operacao-overdrive-2007-pt-pt",
+    "title": "Power Rangers: Operação Overdrive",
+    "year": "2007",
+    "description": "Um grupo de jovens é recrutado pelo aventureiro e milionário Andrew Hartford para encontrar as joias perdidas da Coroa Aurora, um poderoso artefato capaz de conceder poderes extraordinários. Equipados com tecnologia avançada e poderes especiais, os Power Rangers viajam pelo mundo, explorando ruínas antigas e enfrentando forças malignas que pretendem apoderar-se das joias.",
+    "film": {
+      "type": "series",
+      "imdb": "tt0784920",
+      "name": "Power Rangers Operation Overdrive",
+      "releaseInfo": "2007",
+      "imdbRating": "",
+      "poster": "https://images.metahub.space/poster/small/tt0784920/img",
+      "country": "",
+      "genres": [],
+      "overviewPT": "Um grupo de jovens é recrutado pelo aventureiro e milionário Andrew Hartford para encontrar as joias perdidas da Coroa Aurora, um poderoso artefato capaz de conceder poderes extraordinários. Equipados com tecnologia avançada e poderes especiais, os Power Rangers viajam pelo mundo, explorando ruínas antigas e enfrentando forças malignas que pretendem apoderar-se das joias."
+    },
+    "files": [
+      "PR.S15E01.Kick.Into.Overdrive.Pt.1.TVRip-Danno.[0190BA77].mp4",
+      "PR.S15E02.Kick.Into.Overdrive.Pt.2.TVRip-Danno.[2FF8AD78].mp4",
+      "PR.S15E03.The.Underwater.World.TVRip-Danno.[3405B55B].mp4",
+      "PR.S15E04.Heart.of.Blue.TVRip-Danno.[E50FD26F].mp4",
+      "PR.S15E05.Weather.or.Not.TVRip-Danno.[90FA5A58].mp4",
+      "PR.S15E06.Pirate.in.Pink.TVRip-Danno.[B8022183].mp4",
+      "PR.S15E07.At.All.Cost.TVRip-Danno.[0200E166].mp4",
+      "PR.S15E08.Both.Sides.Now.TVRip-Danno.[AB7693FC].mp4",
+      "PR.S15E09.Follow.the.Ranger.TVRip-Danno.[4FA7D808].mp4",
+      "PR.S15E10.Lights.Camera.DAX.TVRip-Danno.[D20E5EE2].mp4",
+      "PR.S15E11.Face.to.Face.Pt.1.TVRip-Danno.[9E68FD76].mp4",
+      "PR.S15E12.Face.to.Face.Pt.2.TVRip-Danno.[77DFF07F].mp4",
+      "PR.S15E13.Man.of.Mercury.Pt.1.TVRip-Danno.[1A0AD7F7].mp4",
+      "PR.S15E14.Man.of.Mercury.Pt.2.TVRip-Danno.[FE0EA87C].mp4"
+    ],
+    "format": "Série",
+    "category": "Live-action"
+  },
+  {
     "id": "conan-o-rapaz-do-futuro-1978-pt-pt_202612",
     "title": "Conan, o Rapaz do Futuro",
     "year": "1978",
@@ -226,7 +261,15 @@ window.archiveCatalog = [
       "Medabots.S02E28.TVRip.x264-n3Anime.mp4",
       "Medabots.S02E29.TVRip.x264-n3Anime.mp4",
       "Medabots.S02E30.TVRip.x264-n3Anime.mp4",
-      "Medabots.S02E31.TVRip.x264-n3Anime.mp4"
+      "Medabots.S02E31.TVRip.x264-n3Anime.mp4",
+      "Medabots.S02E32.TVRip.x264-n3Anime.mp4",
+      "Medabots.S02E33.TVRip.x264-n3Anime.mp4",
+      "Medabots.S02E34.TVRip.x264-n3Anime.mp4",
+      "Medabots.S02E35.TVRip.x264-n3Anime.mp4",
+      "Medabots.S02E36.TVRip.x264-n3Anime.mp4",
+      "Medabots.S02E37.TVRip.x264-n3Anime.mp4",
+      "Medabots.S02E38.TVRip.x264-n3Anime.mp4",
+      "Medabots.S02E39.TVRip.x264-n3Anime.mp4"
     ],
     "episodeTitles": {
       "1x1": "Mordido por Metabee",
@@ -272,7 +315,15 @@ window.archiveCatalog = [
       "2x28": "A Maratona dos Medabots em Linha Reta",
       "2x29": "Kung Fu para Pensar",
       "2x30": "Erika ao Resgate",
-      "2x31": "Um Gato em Telhado de Zinco Quente"
+      "2x31": "Um Gato em Telhado de Zinco Quente",
+      "2x32": "A Medaforça à Força",
+      "2x33": "Coitada da Menina Nae",
+      "2x34": "O Medalutador Mistério é Revelado! (1.ª Parte)",
+      "2x35": "O Vencedor Leva Tudo (2.ª Parte)",
+      "2x36": "Confusão na Transfusão",
+      "2x37": "A Perdição de Gryphon (1.ª Parte)",
+      "2x38": "As Últimas Despedidas (2.ª Parte)",
+      "2x39": "No Meio do Fogo (3.ª Parte)"
     },
     "introSeconds": 57,
     "extras": [
