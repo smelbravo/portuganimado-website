@@ -1,7 +1,43 @@
 window.archiveCatalog = [
   {
     "id": "power-rangers-operacao-overdrive-2007-pt-pt",
+    "dubbingPage": {
+      "page": 2669,
+      "title": "Power Rangers: Operação Overdrive"
+    },
     "language": "PT-PT",
+    "episodeTitles": {
+      "15x1": "A Toda a Velocidade (1.ª Parte)",
+      "15x2": "A Toda a Velocidade (2.ª Parte)",
+      "15x3": "O Mundo Subaquático",
+      "15x4": "Coração Azul",
+      "15x5": "Faça Chuva ou Faça Sol",
+      "15x6": "A Pirata Cor-de-Rosa",
+      "15x7": "A Todo o Custo",
+      "15x8": "Os Dois Lados da Questão",
+      "15x9": "Segue o Ranger",
+      "15x10": "Luzes, Câmara, Dax!",
+      "15x11": "Frente a Frente (1.ª Parte)",
+      "15x12": "Frente a Frente (2.ª Parte)",
+      "15x13": "O Homem de Mercúrio (1.ª Parte)",
+      "15x14": "O Homem de Mercúrio (2.ª Parte)"
+    },
+    "episodeTitlesEN": {
+      "15x1": "Kick Into Overdrive (Part 1)",
+      "15x2": "Kick Into Overdrive (Part 2)",
+      "15x3": "The Underwater World",
+      "15x4": "Heart of Blue",
+      "15x5": "Weather or Not",
+      "15x6": "Pirate in Pink",
+      "15x7": "At All Cost",
+      "15x8": "Both Sides Now",
+      "15x9": "Follow the Ranger",
+      "15x10": "Lights, Camera, Dax",
+      "15x11": "Face to Face (Part 1)",
+      "15x12": "Face to Face (Part 2)",
+      "15x13": "Man of Mercury (Part 1)",
+      "15x14": "Man of Mercury (Part 2)"
+    },
     "seasonNames": {
       "15": "Temporada 1"
     },
@@ -17,7 +53,9 @@ window.archiveCatalog = [
       "poster": "https://images.metahub.space/poster/small/tt0784920/img",
       "country": "",
       "genres": [],
-      "overviewPT": "Um grupo de jovens é recrutado pelo aventureiro e milionário Andrew Hartford para encontrar as joias perdidas da Coroa Aurora, um poderoso artefato capaz de conceder poderes extraordinários. Equipados com tecnologia avançada e poderes especiais, os Power Rangers viajam pelo mundo, explorando ruínas antigas e enfrentando forças malignas que pretendem apoderar-se das joias."
+      "overviewPT": "Um grupo de jovens é recrutado pelo aventureiro e milionário Andrew Hartford para encontrar as joias perdidas da Coroa Aurora, um poderoso artefato capaz de conceder poderes extraordinários. Equipados com tecnologia avançada e poderes especiais, os Power Rangers viajam pelo mundo, explorando ruínas antigas e enfrentando forças malignas que pretendem apoderar-se das joias.",
+      "tmdbParentImdb": "tt0106064",
+      "tmdbSeason": 15
     },
     "files": [
       "PR.S15E01.Kick.Into.Overdrive.Pt.1.TVRip-Danno.[0190BA77].mp4",
@@ -36,7 +74,17 @@ window.archiveCatalog = [
       "PR.S15E14.Man.of.Mercury.Pt.2.TVRip-Danno.[FE0EA87C].mp4"
     ],
     "format": "Série",
-    "category": "Live-action"
+    "category": "Live-action",
+    "extras": [
+      {
+        "label": "Abertura 1",
+        "video": "DK-aVEjqj5M"
+      },
+      {
+        "label": "Abertura 2",
+        "video": "vsIBqlV1S5M"
+      }
+    ]
   },
   {
     "id": "conan-o-rapaz-do-futuro-1978-pt-pt_202612",
@@ -123,6 +171,12 @@ window.archiveCatalog = [
       {
         "label": "Genérico final",
         "video": "T4PYnzrab4s"
+      }
+    ],
+    "gallery": [
+      {
+        "src": "conan-dvd.png",
+        "label": "Coleção de seis DVDs"
       }
     ]
   },

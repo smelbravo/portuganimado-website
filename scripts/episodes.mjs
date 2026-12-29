@@ -45,7 +45,7 @@ export async function collectEpisodes(film,item,files,get){
     async function worker(){
       while(queue.length){
         const [key,file]=queue.shift();
-        const path="tv/"+id+"/season/"+file.season+"/episode/"+file.number+"/translations";
+        const path="tv/"+id+"/season/"+(item.tmdbSeason||file.season)+"/episode/"+file.number+"/translations";
         const data=await get("tmdb",path);
         const title=translatedEpisode(data);
         if(title)episodes[key]=title;

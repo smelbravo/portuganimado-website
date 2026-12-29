@@ -33,28 +33,35 @@ async function requestJSON(url,options={}){
 }
 function tmdbRequest(path){const key=metadataKeys.tmdb;let url=new URL("https://api.themoviedb.org/3/"+path);const token=key.length>40; if(!token)url.searchParams.set("api_key",key);return requestJSON(url,{headers:token?{Authorization:"Bearer "+key}:{}})}
 async function refreshFilm(e){
- let f=filmFor(e);if(!f.imdb)return;
+ let f=filmFor(e);if(!f.imdb&&!f.tmdbOverride)return;
  const cacheKey=e.id+"|"+Boolean(metadataKeys.tmdb)+"|"+Boolean(metadataKeys.omdb);
  if(filmRequests.has(cacheKey))return filmRequests.get(cacheKey);
  const work=(async()=>{
   const results=await Promise.allSettled([
-    requestJSON("https://v3-cinemeta.strem.io/meta/"+f.type+"/"+f.imdb+".json").then(j=>{
+    f.imdb && requestJSON("https://v3-cinemeta.strem.io/meta/"+f.type+"/"+f.imdb+".json").then(j=>{
       let m=j.meta;if(!m||m.id!==f.imdb&&m.imdb_id!==f.imdb)return;
       if(!f.omdb&&Number(m.imdbRating)>0&&Number(m.imdbRating)<=10)f.imdbRating=String(m.imdbRating);
       for(const k of ["name","releaseInfo","genres","director","cast"])if(m[k]&&!f[k])f[k]=m[k];
       if(!f.poster&&/^https:\/\/images\.metahub\.space\//.test(m.poster||""))f.poster=m.poster;
       f.live=true;
     }),
-    metadataKeys.tmdb?tmdbRequest("find/"+f.imdb+"?external_source=imdb_id&language=pt-PT").then(async j=>{
-      let result=(f.type==="series"?j.tv_results:j.movie_results)?.[0];if(!result)return;
-      let kind=f.type==="series"?"tv":"movie",d=await tmdbRequest(kind+"/"+result.id+"?language=pt-PT");
+    metadataKeys.tmdb?(f.tmdbOverride?Promise.resolve(null):tmdbRequest("find/"+(f.tmdbParentImdb||f.imdb)+"?external_source=imdb_id&language=pt-PT")).then(async j=>{
+      let result=f.tmdbOverride||(f.type==="series"?j.tv_results:j.movie_results)?.[0];if(!result)return;
+      let kind=f.tmdbOverride?.kind||(f.type==="series"?"tv":"movie"),d=await tmdbRequest(kind+"/"+result.id+"?language=pt-PT");
+      if(f.tmdbSeason&&!f.tmdbOverride){
+        const season=await tmdbRequest("tv/"+result.id+"/season/"+f.tmdbSeason+"?language=pt-PT");
+        if(season.season_number!==f.tmdbSeason)return;
+        f.tmdbId=result.id;
+        if(season.vote_average>0 && season.vote_average<=10)f.tmdbRating=Number(season.vote_average).toFixed(1);
+        return;
+      }
+      f.tmdbId=d.id;
       if(d.overview&&f.scope!=="series"){f.overviewPT=d.overview;f.fromTMDB=true}
       if(Number(d.vote_count)>0&&Number(d.vote_average)>0)f.tmdbRating=Number(d.vote_average).toFixed(1);
       const images=await tmdbRequest(kind+"/"+result.id+"/images");
       Object.assign(f,posterRegions.choose({...d,images}));
-      f.tmdbId=d.id;
     }):Promise.resolve(),
-    metadataKeys.omdb?requestJSON("https://www.omdbapi.com/?i="+encodeURIComponent(f.imdb)+"&apikey="+encodeURIComponent(metadataKeys.omdb)).then(d=>{
+    f.imdb&&metadataKeys.omdb?requestJSON("https://www.omdbapi.com/?i="+encodeURIComponent(f.imdb)+"&apikey="+encodeURIComponent(metadataKeys.omdb)).then(d=>{
       if(d.Response!=="True"||d.imdbID!==f.imdb)return;
       if(Number(d.imdbRating)>0&&Number(d.imdbRating)<=10)f.imdbRating=String(d.imdbRating);
       let rt=d.Ratings?.find(r=>r.Source==="Rotten Tomatoes")?.Value;if(/^\d{1,3}%$/.test(rt||"")&&parseInt(rt)<=100)f.rtRating=rt;

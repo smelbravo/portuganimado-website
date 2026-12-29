@@ -7,10 +7,19 @@ export async function collect(film,get){
   const {imdb,type}=film;
   if(!/^tt\d{7,10}$/.test(imdb) || !["series","movie"].includes(type))throw Error("IMDb ou formato inválido");
   const kind=type==="series"?"tv":"movie";
+  const season=film.tmdbOverride?null:film.tmdbSeason;
+  const external=season?film.tmdbParentImdb:imdb;
   const [tmdb,omdb]=await Promise.allSettled([
-    get("tmdb","find/"+imdb+"?external_source=imdb_id&language=pt-PT").then(async data=>{
-      const hit=data[kind+"_results"]?.[0];
+    (film.tmdbOverride ? Promise.resolve(null) : get("tmdb","find/"+external+"?external_source=imdb_id&language=pt-PT")).then(async data=>{
+      const hit=film.tmdbOverride||data[kind+"_results"]?.[0];
       if(!Number.isSafeInteger(hit?.id))return null;
+      if(season){
+        const info=await get("tmdb","tv/"+hit.id+"/season/"+season+"?language=pt-PT");
+        if(info.season_number!==season || !info.air_date?.startsWith(String(film.releaseInfo)))throw Error("Temporada errada");
+        const result={tmdbId:hit.id,tmdbSeason:season};
+        if(info.vote_average>0 && info.vote_average<=10)result.tmdbRating=Number(info.vote_average).toFixed(1);
+        return result;
+      }
       const details=await get("tmdb",kind+"/"+hit.id+"?language=pt-PT");
       if(details.id!==hit.id)throw Error("TMDB inválido");
       const result={tmdbId:details.id};
@@ -63,7 +72,12 @@ async function update(){
   if(!process.env.TMDB_API_KEY || !process.env.OMDB_API_KEY)throw Error("Faltam os segredos do GitHub.");
   const base=await parse("movie-data.js","window.PA_MOVIE_DATA=");
   const catalog=await parse("catalog.js","window.archiveCatalog = ");
-  for(const record of catalog)if(record.film)base.items[record.id]=record.film;
+  for(const record of catalog){
+    const film=record.film||base.items[record.id];
+    if(!film)continue;
+    if(record.tmdbOverride?.kind===(film.type==="series"?"tv":"movie"))film.tmdbOverride=record.tmdbOverride;
+    base.items[record.id]=film;
+  }
   const filesByImdb=new Map();
   for(const record of catalog){
     const film=base.items[record.id];

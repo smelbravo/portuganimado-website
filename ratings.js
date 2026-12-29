@@ -7,6 +7,7 @@ function publicRatings(data){
  const item={};
  if(!data || typeof data!=="object")return item;
  if(Number.isSafeInteger(data.tmdbId) && data.tmdbId>0)item.tmdbId=data.tmdbId;
+ if(item.tmdbId && Number.isSafeInteger(data.tmdbSeason) && data.tmdbSeason>0)item.tmdbSeason=data.tmdbSeason;
  if(item.tmdbId && Number(data.tmdbRating)>0 && Number(data.tmdbRating)<=10)
    item.tmdbRating=Number(data.tmdbRating).toFixed(1);
  if(item.tmdbId && /^https:\/\/image\.tmdb\.org\/t\/p\/w500\/[\w-]+\.jpg$/.test(data.localizedPoster))
@@ -39,6 +40,12 @@ function applyRatings(film){
  const data=sharedRatings.get(film.imdb);
  if(!data)return film;
  const update={...data};
+ if(film.tmdbOverride){
+   delete update.tmdbId;
+   if(data.tmdbId!==film.tmdbOverride.id || film.tmdbOverride.kind!==(film.type==="series"?"tv":"movie")){
+     for(const key of ["tmdbRating","localizedPoster","overviewPT","fromTMDB"])delete update[key];
+   }
+ }
  if(film.scope==="series" || film.overviewPT && !film.fromTMDB){
    delete update.overviewPT;
    delete update.fromTMDB;
@@ -74,6 +81,11 @@ function resetSessionFilms(){
  Object.assign(filmData,structuredClone(filmSnapshot.items));
  for(const item of window.archiveCatalog){
    if(item.film)filmData[item.id]={...structuredClone(item.film),overviewPT:item.description};
+   const film=filmData[item.id];
+   if(film && item.tmdbOverride && !entries.find(e=>e.id===item.id)?.tmdbVolume){
+     film.tmdbOverride=item.tmdbOverride;
+     film.tmdbId=item.tmdbOverride.id;
+   }
  }
  Object.values(filmData).forEach(applyRatings);
 }

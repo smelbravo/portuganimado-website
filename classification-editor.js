@@ -1,4 +1,21 @@
 // Os seletores alteram a edição no catálogo, mantendo a correspondência externa.
+function tmdbValue(record){
+ const ref=record?.tmdbOverride;
+ return ref?"https://www.themoviedb.org/"+ref.kind+"/"+ref.id:"";
+}
+
+function readTMDB(input,format){
+ const value=input.value.trim();
+ if(!value)return null;
+ if(!/^([1-9]\d*|https?:\/\/)/i.test(value))throw Error("Indica um ID numérico ou uma ligação TMDB.");
+ const match=value.match(/^(?:https?:\/\/(?:www\.)?themoviedb\.org\/(tv|movie)\/)?([1-9]\d*)(?:-[^/?#\s]+)?\/?(?:[?#].*)?$/i);
+ const kind=catalogTypes.isSeries(format)?"tv":"movie";
+ if(!match || !Number.isSafeInteger(Number(match[2])))throw Error("Indica um ID ou uma ligação válida do TMDB.");
+ const source=match[1]?.toLowerCase()||kind;
+ if(source==="tv" && kind==="movie")throw Error("Escolhe uma ficha de filme do TMDB.");
+ return {kind:source,id:Number(match[2])};
+}
+
 function setupClassification(kind,category){
  const formats=field(kind),types=field(category);
  formats.add(new Option("Automático",""));
@@ -42,14 +59,16 @@ function openClassification(entry,group){
  selectClassification(record,kind.id,type.id);
  const language=field("quickLanguage");
  language.value=record.language||entry.lang||"PT-PT";
- language.oninput=refresh;
+ const tmdb=field("quickLanguageTmdb");
+ tmdb.value=tmdbValue(record);
+ tmdb.oninput=language.oninput=refresh;
  field("kindTitle").textContent=entry.title;
  let saving=false;
  function refresh(){
    const {format,category}=classificationValues(kind.id,type.id);
    field("kindSummary").textContent="No catálogo: "+(format||auto.format)+" · "+(category||auto.category)+
      ". Em automático: "+auto.format+" · "+auto.category+".";
-   save.disabled=saving||!localEditor||!language.value.trim()||(language.value.trim()===previous.language && format===(previous.format??null)&&category===(previous.category??null));
+   save.disabled=saving||!localEditor||!language.value.trim()||(tmdb.value.trim()===tmdbValue(previous) && language.value.trim()===previous.language && format===(previous.format??null)&&category===(previous.category??null));
  }
  kind.onchange=type.onchange=refresh;
  status.textContent=localEditor?"O vídeo, as autorizações e os títulos dos episódios são preservados.":"Abre o editor local para guardar as alterações.";
@@ -63,10 +82,11 @@ function openClassification(entry,group){
    try{
      const values=classificationValues(kind.id,type.id);
      const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({action:"classification",id:record.id,previous,language:language.value.trim(),...values})});
+       body:JSON.stringify({action:"classification",id:record.id,previous,tmdbOverride:readTMDB(tmdb,values.format||auto.format),language:language.value.trim(),...values})});
      if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor antes de guardar.");
      if(!response.ok)throw Error("Não foi possível guardar. Confirma que abriste o editor local atualizado.");
      const saved=await response.json();
+     delete record.tmdbOverride;
      delete record.format;
      delete record.category;
      Object.assign(record,saved);

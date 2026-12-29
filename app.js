@@ -1,7 +1,9 @@
 "use strict";
 const A="https://archive.org", profile=A+"/details/@smel733";
 const titleChecks=new WeakMap();
-window.archiveCatalog.forEach(installArchive);
+// O editor guarda as novidades primeiro e installArchive insere cada nova ficha no inicio.
+window.archiveCatalog.slice().reverse().forEach(installArchive);
+entries.forEach((entry,index)=>{entry.i=index});
 const main=document.querySelector("main"),modal=document.getElementById("modal"),toast=document.getElementById("toast");
 const read=(k,d)=>{try{return JSON.parse(localStorage.getItem("pa2-"+k))??d}catch{return d}};
 function write(key,value){
@@ -27,12 +29,19 @@ function alternativeCover(e){
  return alt?' data-alt-cover="'+esc(alt)+'"':"";
 }
 function retryCover(img){
+ if(img.dataset.originalPoster){
+   img.src=img.dataset.originalPoster;
+   delete img.dataset.originalPoster;
+   return;
+ }
  const fallback=img.dataset.altCover;
  if(!fallback){img.remove();return}
  delete img.dataset.altCover;
  img.src=fallback;
 }
-function art(e,kind=true){let poster=filmPoster(e)||(e.live?imgURL(e):"");return '<div class="art" style="--tone:'+e.tone+'"><span class="fallback">'+esc(e.title)+'</span>'+(poster?'<img loading="lazy" src="'+esc(poster)+'" alt="" onload="this.parentElement.classList.add(\'has-image\')" onerror="retryCover(this)" referrerpolicy="no-referrer"'+alternativeCover(e)+'>':'')+'<span class="pt">'+esc(e.lang)+'</span>'+(kind?'<span class="kind">'+esc(e.format)+'</span>':'')+'</div>'}
+function art(e,kind=true){let poster=filmPoster(e)||(e.live?imgURL(e):"");const larger=kind?poster:poster.replace("https://images.metahub.space/poster/small/","https://images.metahub.space/poster/medium/");
+const original=larger!==poster?' data-original-poster="'+esc(poster)+'"':"";
+return '<div class="art" style="--tone:'+e.tone+'"><span class="fallback">'+esc(e.title)+'</span>'+(poster?'<img loading="lazy" src="'+esc(larger)+'"'+original+' alt="" onload="this.parentElement.classList.add(\'has-image\')" onerror="retryCover(this)" referrerpolicy="no-referrer"'+alternativeCover(e)+'>':'')+'<span class="pt">'+esc(e.lang)+'</span>'+(kind?'<span class="kind">'+esc(e.format)+'</span>':'')+'</div>'}
 function availability(e){
   const count = metaCache.get(e.id)?.playable.length;
   if(!e.authorized || !count) return "";
@@ -144,15 +153,9 @@ if(entries.some(e=>e.authorized && e.approved?.length && !metaCache.has(e.id))){
 async function getMeta(e){if(!e.live)return null;if(metaCache.has(e.id))return metaCache.get(e.id);let controller=new AbortController(),timeout=setTimeout(()=>controller.abort(),9000);try{const r=await fetch(A+"/metadata/"+encodeURIComponent(e.id),{signal:controller.signal,credentials:"omit"});if(!r.ok)throw Error("HTTP "+r.status);const j=await r.json();if(j.metadata?.identifier!==e.id)throw Error("Registo inválido");const result={title:j.metadata.title,creator:j.metadata.creator,date:j.metadata.publicdate,license:j.metadata.licenseurl,sound:j.metadata.sound,playable:e.approved?publicVideos(j).filter(file=>e.approved.includes(file.name)):[],files:(j.files||[]).filter(f=>f.source==="original"&&/\.(mkv|mp4|avi|webm|mov|mpeg|mpg|ogv)$/i.test(f.name)).map(f=>({name:f.name,length:Number(f.length)||0,format:f.format,size:Number(f.size)||0})),thumbs:(j.files||[]).filter(f=>f.format==="Thumbnail"&&/\.jpg$/i.test(f.name)).slice(0,6).map(f=>f.name)};metaCache.set(e.id,result);return result}finally{clearTimeout(timeout)}}
 function archiveLink(e,cls="secondary"){return e.live?'<a class="'+cls+'" href="'+A+'/details/'+encodeURIComponent(e.id)+'" target="_blank" rel="noopener noreferrer">Abrir registo no Internet Archive</a>':''}
 function ratingRow(e){let f=filmFor(e),score=filmRating(e),t=[];if(score)t.push('<a class="film-rating imdb" href="https://www.imdb.com/title/'+esc(f.imdb)+'/" rel="noopener noreferrer" target="_blank"><b>IMDb</b><strong>'+score+'</strong><span>/10</span></a>');if(f.rtRating)t.push('<span class="film-rating"><b>Rotten Tomatoes</b><strong>'+esc(f.rtRating)+'</strong></span>');if(f.metaRating)t.push('<span class="film-rating"><b>Metacritic</b><strong>'+esc(f.metaRating)+'</strong></span>');t.push(tmdbLink(e));return t.join("")}
-const galleryImages={
-  "conan-o-rapaz-do-futuro-1978-pt-pt_202612":[
-    {src:"conan-dvd.png",label:"Coleção de seis DVDs"}
-  ]
-};
-
 function pictureViewer(e,large=false){
   const poster=filmPoster(e)||(e.live?imgURL(e):"");
-  const extra=galleryImages[e.id]||[];
+  const extra=window.archiveCatalog.find(item=>item.id===e.id)?.gallery||[];
   const slides=[];
   if(!large || poster){
     const cover=large?'<img src="'+esc(poster)+'" alt="Cartaz de '+esc(e.title)+'" onerror="retryCover(this)" referrerpolicy="no-referrer"'+alternativeCover(e)+'>':art(e,false);

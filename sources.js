@@ -1,10 +1,11 @@
 const wikiRoot="https://wikidobragens.fandom.com/pt/";
-const dubPage=e=>dubbingPages[e.id];
+const dubPage=e=>e.dubbingPage||dubbingPages[e.id];
 
 function tmdbLink(e){
+ if(e.tmdbVolume)return '<a class="film-rating tmdb-link" target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/movie/'+Number(e.tmdbVolume)+'"><b>TMDB · Volume</b> ↗</a>';
  const film=filmFor(e);
- const kind=film.type==="series"?"tv":"movie";
- const target=Number.isInteger(film.tmdbId)?kind+"/"+film.tmdbId:
+ const kind=film.tmdbOverride?.kind||(film.type==="series"?"tv":"movie");
+ const target=Number.isInteger(film.tmdbId)?kind+"/"+film.tmdbId+(film.tmdbSeason&&!film.tmdbOverride?"/season/"+film.tmdbSeason:""):
    "search?query="+encodeURIComponent(film.name||e.title);
  const score=film.tmdbRating?'<strong>'+esc(String(film.tmdbRating).replace(".",","))+'</strong><span>/10</span>':" ↗";
  return '<a class="film-rating tmdb-link" target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/'+target+'"><b>TMDB</b>'+score+'</a>';

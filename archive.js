@@ -21,11 +21,23 @@ function installArchive(record) {
  const episodeTitles=record.episodeTitles||{};
  const base=archiveDefaults.get(id);
  const automatic=catalogTypes.automatic(film||filmData[id],base);
- const classification={seasonNames:record.seasonNames||{},format:record.format||automatic.format,type:record.category||automatic.category};
+ const classification={dubbingPage:record.dubbingPage,episodeTitlesEN:record.episodeTitlesEN,seasonNames:record.seasonNames||{},format:record.format||automatic.format,type:record.category||automatic.category};
+ const volume=record.tmdbOverride?.kind==="movie" && catalogTypes.isSeries(classification.format);
+ classification.tmdbVolume=volume?record.tmdbOverride.id:null;
  const entry = {id,title,year:record.year,...classification,
    genre:film?.genres?.[0] || "Outro",desc:record.description,quality:"",seasons:1,
    tone:"#5f566c",source:"Internet Archive",lang:record.language||base?.lang||"Idioma por confirmar",live:true,
    authorized:files.length>0,approved:files,episodeTitles,i:-1};
+ if((volume||!record.tmdbOverride) && filmData[id]?.tmdbOverride){
+   delete filmData[id].tmdbOverride;
+   delete filmData[id].tmdbId;
+   delete filmData[id].tmdbRating;
+ }
+ if(record.tmdbOverride && !volume){
+   const data={...(film||filmData[id]),tmdbOverride:record.tmdbOverride,tmdbId:record.tmdbOverride.id};
+   if(film?.tmdbId!==data.tmdbId)delete data.tmdbRating;
+   filmData[id]=data;
+ }
  const index = entries.findIndex(item => item.id===id);
  if(index<0) entries.unshift(entry);
  else if(!film) {
@@ -33,7 +45,7 @@ function installArchive(record) {
    return;
  }
  else entries[index]={...entries[index],title,year:record.year,desc:record.description,...classification,lang:entry.lang,authorized:entry.authorized,approved:files,episodeTitles};
- filmData[id]={...film,overviewPT:record.description};
+ filmData[id]={...(record.tmdbOverride&&!volume?filmData[id]:film),overviewPT:record.description};
 }
 
 function episodeInfo(file){return episodeNames.info(file)}
@@ -120,7 +132,15 @@ function mountEpisodes(entry) {
      const note=document.createElement("small");
      const duration=Number(f.length);
      note.textContent=(i===index && video?"▶ Em reprodução":"▶ Ver")+(duration>0?" · "+Math.round(duration/60)+" min":"");
-     card.append(label,note);
+     card.append(label);
+     const original=entry.episodeTitlesEN?.[episodeNames.key(f)];
+     if(original){
+       const english=document.createElement("small");
+       english.lang="en";
+       english.textContent=original;
+       card.append(english);
+     }
+     card.append(note);
      const tile=document.createElement("div");
      tile.className="episode-tile";
      const toggle=document.createElement("button");

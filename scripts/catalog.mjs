@@ -32,6 +32,22 @@ export function withExtras(record,extras,introSeconds,episodeIntros={}){
   return updated;
 }
 
+function normalizeTitle(title){
+  return title.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase().replace(/[^a-z0-9]+/g," ").trim();
+}
+
+export async function findDubbingPage(title,year){
+  const query=new URLSearchParams({action:"query",format:"json",list:"search",srsearch:title,srprop:"",srlimit:"20"});
+  const response=await fetch("https://wikidobragens.fandom.com/pt/api.php?"+query,{signal:AbortSignal.timeout(5000)});
+  if(!response.ok)throw Error("Wiki indisponível");
+  const data=await response.json();
+  const matches=data.query.search.filter(page=>{
+    const name=page.title.replace(/\s*\([^()]*\b(\d{4})\)$/, (suffix,date)=>date===String(year)?"":suffix);
+    return page.ns===0 && Number.isInteger(page.pageid) && normalizeTitle(name)===normalizeTitle(title);
+  });
+  if(matches.length===1)return {page:matches[0].pageid,title:matches[0].title};
+}
+
 const file = new URL('../catalog.js',import.meta.url);
 const prefix = 'window.archiveCatalog = ';
 let busy = false;
@@ -50,7 +66,7 @@ export async function save(req,res,port) {
       body+=chunk;
       if(body.length>500000) throw Error();
     }
-    const {id,title,year,description,film,files,language,seasonNames,previous,episodeTitles,action,format,category,extras,introSeconds,episodeIntros}=JSON.parse(body);
+    const {id,title,year,description,film,files,language,seasonNames,tmdbOverride,previous,episodeTitles,action,format,category,gallery,extras,introSeconds,episodeIntros}=JSON.parse(body);
     if(!/^[\w][\w.-]{0,99}$/.test(id))throw Error();
     const source=(await fs.readFile(file,'utf8')).trim();
     if(!source.startsWith(prefix)) throw Error();
@@ -61,6 +77,15 @@ export async function save(req,res,port) {
     if(action==="extras"){
       if(index<0)throw Error();
       record=withExtras(items[index],extras,introSeconds,episodeIntros);
+      if(gallery!==undefined){
+        if(!Array.isArray(gallery)||gallery.length>50)throw Error();
+        record.gallery=gallery.map(({src,label})=>{
+          if(typeof src!=="string"||src.length>1500||!/^https:\/\/[^\s]+$|^(?:[\w-]+\/)*[\w.-]+\.(png|webp|jpe?g)$/i.test(src))throw Error();
+          if(typeof label!=="string"||!label.trim()||label.length>120)throw Error();
+          return {src,label:label.trim()};
+        });
+        if(!gallery.length)delete record.gallery;
+      }
     }else if(action==="classification"){
       if(index<0)throw Error();
       record=globalThis.catalogTypes.classify(items[index],format,category);
@@ -75,6 +100,14 @@ export async function save(req,res,port) {
       record=withEpisodeTitles({...items[index],id,title,year,description,film,files},episodeTitles??items[index]?.episodeTitles??{});
       if(format!==undefined || category!==undefined)
         record=globalThis.catalogTypes.classify(record,format===undefined?record.format??null:format,category===undefined?record.category??null:category);
+    }
+    if(tmdbOverride!==undefined){
+      if(tmdbOverride===null)delete record.tmdbOverride;
+      else{
+        const {id,kind}=tmdbOverride;
+        if(!Number.isSafeInteger(id)||id<1||!["tv","movie"].includes(kind))throw Error();
+        record.tmdbOverride={kind,id};
+      }
     }
     if(language!==undefined || (!action && !record.language)){
       const value=language===undefined?"PT-PT":language;
@@ -98,6 +131,17 @@ export async function save(req,res,port) {
       const valid=Object.entries(record.episodeIntros).filter(([name])=>record.files.includes(name));
       if(valid.length)record.episodeIntros=Object.fromEntries(valid);
       else delete record.episodeIntros;
+    }
+    if(!action){
+      if(items[index]?.title!==title || items[index]?.year!==year)delete record.dubbingPage;
+      if(!record.dubbingPage){
+        try{
+          const page=await findDubbingPage(title,year);
+          if(page)record.dubbingPage=page;
+        }catch{
+          // A indisponibilidade da Wiki não impede a gravação local.
+        }
+      }
     }
     if(index<0) items.unshift(record);
     else items[index]=record;

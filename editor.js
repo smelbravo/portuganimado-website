@@ -53,7 +53,7 @@ function addEditButton(item){
  group.append(cover,title,edit);
  const extras=document.createElement("button");
  extras.className="secondary edit-extras";
- extras.textContent="Introdução e extras";
+ extras.textContent="Introdução, galeria e extras";
  extras.onclick=()=>openExtras(group.dataset.id);
  group.append(extras);
  updateKindShortcut(group,item);
@@ -65,6 +65,7 @@ function showMatch(){
  const film=results[matches.value] && applyRatings({...results[matches.value]});
  field("summary").textContent=film ? [film.name,film.imdb,film.imdbRating?"IMDb "+film.imdbRating+"/10":"",film.tmdbRating?"TMDB "+film.tmdbRating+"/10":"",film.rtRating?"Rotten Tomatoes "+film.rtRating:"",film.metaRating?"Metacritic "+film.metaRating:"",film.overviewPT].filter(Boolean).join(" · ") : draft.description;
  previewClassification(film);
+
  field("language").value=draft.previous?.language||entries.find(e=>e.id===draft.id)?.lang||"PT-PT";
  field("description").value=draft.description;
  field("year").value=String(film?.releaseInfo||"").match(/^\d{4}/)?.[0]||"—";
@@ -108,6 +109,7 @@ lookup.onsubmit=async event=>{
    ]);
    if(token!==version)return;
    if(item.metadata?.identifier!==id) throw Error("Registo do Archive não encontrado.");
+   field("languageTmdb").value=tmdbValue(previous);
    draft={id,title,previous,description:String(item.metadata.description||"").replace(/<[^>]*>/g," ").trim().slice(0,2000)};
    results=data.flat().filter(m=>/^tt\d+$/.test(m.imdb_id||m.id)).map(m=>({
      type:m.type,imdb:m.imdb_id||m.id,name:m.name,releaseInfo:m.releaseInfo,
@@ -163,11 +165,11 @@ field("save").onclick=async()=>{
  button.disabled=true;
  try{
    const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
-     body:JSON.stringify({...draft,language:field("language").value.trim()||"PT-PT",film,files,year,episodeTitles,...classificationValues("kind","category")})});
+     body:JSON.stringify({...draft,tmdbOverride:readTMDB(field("languageTmdb"),classificationValues("kind","category").format||(film.type==="series"?"Série":"Filme")),language:field("language").value.trim()||"PT-PT",film,files,year,episodeTitles,...classificationValues("kind","category")})});
    if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor.");
    if(!response.ok)throw Error("Abre o editor local através de npm start.");
    const record=await response.json();
-   if(draft.previous)for(const key of ["episodeTitles","format","category"])delete draft.previous[key];
+   if(draft.previous)for(const key of ["tmdbOverride","episodeTitles","format","category"])delete draft.previous[key];
    if(draft.previous) Object.assign(draft.previous,record);
    else window.archiveCatalog.push(record);
    installArchive(record);
@@ -181,6 +183,7 @@ field("save").onclick=async()=>{
    }
    else addEditButton(entries.find(e=>e.id===record.id));
    message.textContent=files.length?"Ficha guardada com reprodução. ":"Ficha guardada sem reprodução. ";
+   message.textContent+=record.dubbingPage ? "Wiki Dobragens: "+record.dubbingPage.title+". " : "Sem ficha confirmada pela pesquisa automática da Wiki Dobragens. ";
    const link=document.createElement("a");
    link.href="./#titulo/"+encodeURIComponent(draft.id);
    link.textContent="Abrir ficha";
@@ -347,6 +350,51 @@ function openExtras(id){
  time.oninput=refreshIntroOptions;
  refreshIntroOptions();
  rows.replaceChildren();
+ const galleryRows=field("galleryRows");
+ galleryRows.replaceChildren();
+ function addPicture(image){
+   const row=document.createElement("fieldset");
+   const preview=document.createElement("img");
+   preview.width=90;
+   preview.alt="Pré-visualização";
+   preview.referrerPolicy="no-referrer";
+   const url=document.createElement("input"),caption=document.createElement("input");
+   function addField(label,input,value,max){
+     const wrapper=document.createElement("label");
+     wrapper.textContent=label;
+     input.required=true;
+     input.maxLength=max;
+     input.value=value||"";
+     wrapper.append(input);
+     row.append(wrapper);
+   }
+   row.append(preview);
+   addField("Imagem",url,image?.src,1500);
+   addField("Legenda",caption,image?.label,120);
+   function refreshPicture(){
+     const src=url.value.trim();
+     const valid=/^https:\/\/[^\s]+$|^(?:[\w-]+\/)*[\w.-]+\.(png|webp|jpe?g)$/i.test(src);
+     url.setCustomValidity(valid?"":"Indica uma ligação HTTPS ou uma imagem local.");
+     if(valid)preview.src=src;
+     else preview.removeAttribute("src");
+   }
+   url.oninput=refreshPicture;
+   refreshPicture();
+   function control(label,action){
+     const button=document.createElement("button");
+     button.type="button";
+     button.className="secondary";
+     button.textContent=label;
+     button.onclick=action;
+     row.append(button);
+   }
+   control("Subir",()=>{if(row.previousElementSibling)galleryRows.insertBefore(row,row.previousElementSibling)});
+   control("Descer",()=>{if(row.nextElementSibling)galleryRows.insertBefore(row.nextElementSibling,row)});
+   control("Remover imagem",()=>row.remove());
+   galleryRows.append(row);
+ }
+ for(const image of record.gallery||[])addPicture(image);
+ field("addImage").onclick=()=>addPicture();
  function addRow(item){
    const row=document.createElement("div");
    row.className="extra-row";
@@ -394,14 +442,18 @@ function openExtras(id){
    save.disabled=true;
    try{
      const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({id,previous,action:"extras",extras,introSeconds,episodeIntros})});
+       body:JSON.stringify({id,previous,action:"extras",extras,introSeconds,episodeIntros,
+         gallery:Array.from(galleryRows.children,row=>{
+           const [src,label]=row.querySelectorAll("input");
+           return {src:src.value.trim(),label:label.value.trim()};
+         })})});
      if(response.status===409)throw Error("O catálogo mudou. Recarrega o editor.");
      if(!response.ok)throw Error("Não foi possível guardar. Verifica os dados e o servidor local.");
      const updated=await response.json();
      const index=window.archiveCatalog.findIndex(item=>item.id===id);
      window.archiveCatalog[index]=updated;
      dialog.close();
-     message.textContent="Introdução e extras guardados em "+updated.title+".";
+     message.textContent="Introdução, galeria e extras guardados em "+updated.title+".";
    }catch(error){
      status.textContent=error.message;
      save.disabled=false;
