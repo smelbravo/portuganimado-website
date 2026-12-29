@@ -1,3 +1,4 @@
+import {saveContent} from "./site.mjs";
 import { publish } from './publish.mjs';
 import { save } from './catalog.mjs';
 import http from 'node:http';
@@ -11,6 +12,7 @@ http.createServer(async (req,res)=>{
   if(req.headers.host!=="127.0.0.1:"+port && req.headers.host!=="localhost:"+port)return res.writeHead(403).end();
   res.setHeader("X-Frame-Options","DENY");
   res.setHeader("X-Content-Type-Options","nosniff");
+  if(req.url==="/site")return saveContent(req,res,port);
   if(req.url==="/publish")return publish(req,res,port);
   if(req.method!=="GET" && req.method!=="HEAD") return save(req,res,port);
   try {

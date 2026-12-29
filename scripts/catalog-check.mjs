@@ -5,7 +5,7 @@ import {withExtras} from "./catalog.mjs";
 import {changes} from "./publish.mjs";
 
 const scope=vm.createContext({window:{},structuredClone});
-for(const name of ["movie-data","ratings-base","episodes","ratings","posters","metadata","entries","catalog","classification","archive","dubbing","sources"]){
+for(const name of ["editorial","movie-data","ratings-base","episodes","ratings","posters","metadata","entries","catalog","classification","archive","dubbing","sources"]){
   vm.runInContext(readFileSync(new URL("../"+name+".js",import.meta.url),"utf8"),scope);
 }
 const evaluate=source=>vm.runInContext(source,scope);
@@ -194,3 +194,28 @@ assert.throws(()=>withExtras(sample,[],0,{"a.mp4":20}));
 assert.throws(()=>withExtras(sample,[],57,{"a.mp4":-1}));
 assert.throws(()=>withExtras(sample,[{label:"Vídeo",video:"invalido"}],0));
 console.log("OK: salto geral, exceções por episódio, desativação e extras.");
+
+// Uma correção editorial continua ativa depois de uma nova resposta do fornecedor.
+const manualFields=cleanEditorial({cast:"Ana, Pedro",cover:"posters/exemplo.webp",name:" Título apiFilmTest ",dubbingCast:"Eva | Rita"});
+const apiFilmTest={name:"Automático",cast:["Paulo"]};
+assert.equal(editorialFilm(apiFilmTest,manualFields).name,"Título apiFilmTest");
+assert.deepEqual(editorialFilm(apiFilmTest,manualFields).cast,["Ana","Pedro"]);
+assert.deepEqual(apiFilmTest.cast,["Paulo"]);
+assert.equal(editorialFilm(apiFilmTest,cleanEditorial({name:""})).name,"Automático");
+assert.throws(()=>cleanEditorial({cover:"javascript:alert(1)"}));
+assert.throws(()=>cleanEditorial({dubbingCast:"Sem personagem"}));
+assert.throws(()=>cleanEditorial({imdb:"1234"}));
+assert.throws(()=>cleanEditorial({reference:"http://example.org"}));
+assert.throws(()=>cleanEditorial({unexpected:"teste"}));
+assert.deepEqual(validateSite({headline:"  Novos títulos  "}),{headline:"Novos títulos"});
+assert.throws(()=>validateSite({projects:"Série | Texto | Em curso | 101"}));
+assert.throws(()=>validateSite({social0:"javascript:alert(1)"}));
+assert.throws(()=>validateSite({accent:"red;display:none"}));
+const overdrive=records.find(item=>item.id.startsWith("power-rangers-operacao-overdrive-"));
+assert.ok(overdrive.files.length>=32);
+for(let i=15;i<=32;i++){
+ const code="15x"+i;
+ assert.ok(overdrive.episodeTitles[code] && overdrive.episodeTitlesEN[code]);
+ assert.ok(overdrive.files.some(file=>file.includes("S15E"+i+".")));
+}
+console.log("OK: dados editoriais, reposição automática, conteúdo do site e títulos de Overdrive.");

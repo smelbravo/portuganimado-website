@@ -2,13 +2,27 @@
 <html lang="pt-PT"><meta charset="utf-8"><meta name="viewport" content="width=device-width, initial-scale=1">
 <title>Gerir catálogo · Portuganimado</title>
 <link rel="stylesheet" href="style.css?v=intros4">
-<main class="wrap studio">
+<style>
+#editorialPanel{margin:22px 0;padding:16px;border:1px solid var(--line);border-radius:14px}
+#editorialFields details{padding:14px 0;border-bottom:1px solid var(--line)}
+#editorialFields summary{font-weight:700;cursor:pointer;color:var(--lav)}
+#editorialFields details[open] summary{margin-bottom:12px}
+.editorial-grid,.site-fields{display:grid;grid-template-columns:repeat(auto-fit,minmax(min(100%,295px),1fr));gap:14px;margin:18px 0}
+#editorialFields label,.site-fields label{display:grid;align-content:start;gap:7px;min-width:0}
+.editorial-line{display:flex;align-items:start;gap:6px}
+.editorial-line :is(input,textarea){min-width:0;width:100%;margin:0}
+.editorial-line button{font-size:12px;padding:12px 9px}
+.editorial-line button:disabled{opacity:.55}
+#editorialPanel input[type=checkbox]{width:auto}
+#editorialPanel .actions{margin-top:12px}
+#editorialFields textarea,.site-fields textarea{resize:vertical;min-height:110px}
+</style><main class="wrap studio">
 <a href="./">‹ Voltar ao site</a>
 <h1>Gerir catálogo</h1>
 <nav class="studio-nav" aria-label="Gestão do catálogo">
  <a href="#saved">Editar fichas</a>
  <a href="#new">＋ Nova ficha</a>
- <a href="#publication">Publicação</a>
+ <a href="#site">Site</a><a href="#publication">Publicação</a>
 </nav>
 <p role="status" id="message"></p>
 <section id="library">
@@ -17,10 +31,19 @@
  <div id="saved"></div>
  <p id="emptyList" hidden>Não há fichas com esse título.</p>
 </section>
+<section id="siteView" hidden>
+<h2>Conteúdo do site</h2>
+<p class="small">As alterações ficam locais até as publicares. Deixa em branco para usar o conteúdo de origem.</p>
+<form class="box" id="contentForm">
+<div id="siteFields"></div>
+<button class="primary" id="saveContent">Guardar conteúdo</button>
+<p role="status" id="contentMessage"></p>
+</form>
+</section>
 <section id="publicationView" hidden>
 <section class="box" id="publishPanel" hidden>
  <div class="studio-head"><h2>Publicação</h2><button class="secondary" id="review">Rever alterações</button></div>
- <p class="small">smelbravo / portuganimado-website · main · catalog.js</p>
+ <p class="small">smelbravo / portuganimado-website · main · catalog.js e site-content.js</p>
  <p id="publishState" role="status">Guarda as fichas e confirma os vídeos antes de publicar.</p>
  <ul id="changes"></ul>
  <button id="publish" class="primary" hidden>Publicar no GitHub e Pages</button>
@@ -29,11 +52,14 @@
 </section>
 <section id="formView" hidden>
 <h2 id="formTitle">Nova ficha</h2>
+<p class="small">Começa pela pesquisa automática. Se não encontrares a edição certa, preenche manualmente e confirma os dados antes de guardar. Para uma ficha sem vídeos basta o título.</p>
 <form class="box req-form" id="lookup">
-<label>Nome do filme ou série<input required id="titleInput" maxlength="160" placeholder="Título em português"></label>
-<label>Link do Internet Archive<input required type="url" id="linkInput" placeholder="https://archive.org/details/…"></label>
+<label>Nome do filme ou série<input required id="titleInput" maxlength="160" placeholder="Título em português ou ID IMDb (tt…)"></label>
+<label>Link do Internet Archive (opcional)<input type="url" id="linkInput" placeholder="https://archive.org/details/…"></label>
 <div class="kind-fields"><label>Formato<select id="kind"></select></label><label>Tipo de produção<select id="category"></select></label></div><p class="small" id="automaticKind">Automático usa os dados da API e da ficha de origem. Escolhe só o que queres corrigir.</p>
-<button class="primary">Gerar ficha</button>
+<button class="primary">Pesquisar por API</button>
+<button type="submit" class="secondary" id="manualStart">Preencher manualmente</button>
+<p class="small">Pesquisa pelo nome. Sem Archive, podes criar uma ficha informativa sem reprodução.</p>
 </form>
 
 <section class="box" id="preview" hidden>
@@ -41,11 +67,23 @@
 <img id="poster" width="145" alt="Cartaz">
 <p id="summary"></p>
 <label>TMDB · ID ou ligação (opcional)<input id="languageTmdb" placeholder="Automático" maxlength="300"><small>Deixa vazio para pesquisa automática. Uma ligação /movie/ numa série identifica apenas o volume.</small></label><label>Idioma<input id="language" maxlength="40" placeholder="PT-PT" list="languages"></label><label>Ano<input id="year" pattern="[0-9]{4}|—"></label><label>Sinopse<textarea id="description" rows="5"></textarea></label>
+<section id="editorialPanel">
+<h3>Dados da ficha</h3>
+<p class="small">Os dados sugeridos aparecem a cinzento. «Automático» retira a correção desse campo. Escreve a tua sinopse em PT-PT para a manter após novas pesquisas.</p>
+<p class="small">Os campos vazios seguem os dados automáticos. Usa vírgulas para separar nomes e géneros.</p>
+<label>Título no site<input id="displayTitle" maxlength="160" required></label>
+<div class="actions"><button type="button" id="autoSynopsis" class="secondary">Usar sinopse automática</button>
+<button type="button" id="autoFields" class="secondary">Limpar correções desta secção</button></div>
+<p id="editorialFeedback" role="alert"></p>
+<div id="editorialFields"></div>
+<p class="small">Para corrigir títulos em lote, abre Episódios. Em Introdução, galeria e extras podes alterar as imagens, os vídeos do YouTube e os tempos de salto depois de guardar.</p>
+<label><input type="checkbox" id="hiddenEntry"> Ocultar no site e manter no editor</label>
+</section>
 <h2>Vídeos do Internet Archive</h2>
 <p id="license"></p>
 <div id="videos" style="max-height:300px;overflow:auto;overflow-wrap:anywhere"></div>
 <label><input type="checkbox" id="rights"> Confirmei que tenho autorização para disponibilizar os vídeos selecionados no site.</label>
-<div class="actions"><button type="button" class="secondary" id="editDraftTitles" hidden>Títulos dos episódios</button><button class="primary" id="save">Guardar ficha</button></div>
+<div class="actions"><button type="button" class="secondary" id="editDraftTitles" hidden>Títulos dos episódios</button><button type="button" class="primary" id="save">Guardar ficha</button></div>
 </section>
 <a href="#publication">Ir para publicação →</a>
 </section>
@@ -111,5 +149,5 @@
    <button class="primary" id="saveEpisodes">Guardar títulos</button>
  </div>
 </dialog>
-<script src="movie-data.js?v=pt3"></script><script src="posters.js?v=pt3"></script><script src="metadata.js?v=overdrive20"></script>
-<script src="entries.js?v=views2"></script><script src="catalog.js?v=overdrive20"></script><script src="ratings-base.js?v=season15"></script><script src="episodes.js?v=seasonNames7"></script><script src="ratings.js?v=season15"></script><script src="classification.js?v=views2"></script><script src="archive.js?v=overdrive20"></script><script src="episode-editor.js?v=seasonNames7"></script><script src="classification-editor.js?v=manual17"></script><script src="editor.js?v=overdrive20"></script></html>
+<script src="movie-data.js?v=pt3"></script><script src="posters.js?v=pt3"></script><script src="site-content.js"></script><script src="site-schema.js?v=studio32"></script><script src="editorial.js?v=studio32"></script><script src="metadata.js?v=studio32"></script>
+<script src="entries.js?v=views2"></script><script src="catalog.js?v=studio32"></script><script src="ratings-base.js?v=season15"></script><script src="episodes.js?v=seasonNames7"></script><script src="ratings.js?v=season15"></script><script src="classification.js?v=views2"></script><script src="archive.js?v=studio32"></script><script src="episode-editor.js?v=studio32"></script><script src="classification-editor.js?v=studio32"></script><script src="editor.js?v=studio32"></script><script src="editorial-editor.js?v=studio32"></script><script src="site-editor.js?v=studio32"></script></html>
