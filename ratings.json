@@ -10,23 +10,23 @@
       "omdb": true,
       "imdbRating": "6.8",
       "episodes": {
-        "1x3": {
-          "en": "Running Scared"
-        },
         "1x1": {
           "en": "Stung by a Metabee"
         },
+        "1x3": {
+          "en": "Running Scared"
+        },
         "1x2": {
           "en": "Return of the Screws"
-        },
-        "1x6": {
-          "en": "Spaceship Superstars"
         },
         "1x4": {
           "en": "The Legendary Medafighter"
         },
         "1x5": {
           "en": "The Old Man and the Sea Monster"
+        },
+        "1x6": {
+          "en": "Spaceship Superstars"
         },
         "1x7": {
           "en": "The Gimme Ghost"
@@ -46,14 +46,17 @@
         "1x12": {
           "en": "Mystery Medabot"
         },
-        "2x1": {
-          "en": "Kilobot Rising"
-        },
         "1x13": {
           "en": "For Love or Robattle"
         },
+        "2x1": {
+          "en": "Kilobot Rising"
+        },
         "2x2": {
           "en": "Fighting Temptation"
+        },
+        "2x3": {
+          "en": "What the World Needs Now [a.k.a. Who is the Mystery Medafighter]"
         },
         "2x4": {
           "en": "Delivery Boy"
@@ -61,17 +64,14 @@
         "2x5": {
           "en": "Scoop of the Century"
         },
-        "2x3": {
-          "en": "What the World Needs Now [a.k.a. Who is the Mystery Medafighter]"
-        },
         "2x6": {
           "en": "Robbed Zombies"
         },
-        "2x7": {
-          "en": "Lights, Camera... Robattle!"
-        },
         "2x8": {
           "en": "Dark Alliance (1)"
+        },
+        "2x7": {
+          "en": "Lights, Camera... Robattle!"
         },
         "2x9": {
           "en": "Dark Alliance (2)"
@@ -85,11 +85,11 @@
         "2x12": {
           "en": "Metabee's Out of Body Experience"
         },
-        "2x14": {
-          "en": "A Night In The Medabot Junkyard"
-        },
         "2x13": {
           "en": "The Bee Rescues the Honey"
+        },
+        "2x14": {
+          "en": "A Night In The Medabot Junkyard"
         },
         "2x15": {
           "en": "Once A Medafighter (1)"
@@ -176,17 +176,17 @@
         "1x1": {
           "en": "Jack In! MegaMan!"
         },
-        "1x2": {
-          "en": "Subway Scramble!"
-        },
         "1x3": {
           "en": "Traffic Signal Chaos!"
         },
-        "1x4": {
-          "en": "Count to Three!"
+        "1x2": {
+          "en": "Subway Scramble!"
         },
         "1x6": {
           "en": "Ice Ice Baby!"
+        },
+        "1x4": {
+          "en": "Count to Three!"
         },
         "1x5": {
           "en": "Robotic Fish Gone Wild!"
@@ -203,17 +203,17 @@
         "1x10": {
           "en": "N1 Grand Prix!"
         },
-        "1x11": {
-          "en": "Skullmania!"
-        },
         "1x12": {
           "en": "Wacky Madness & Blazing Battles! (1)"
         },
-        "1x13": {
-          "en": "Wacky Madness & Blazing Battles! (2)"
+        "1x11": {
+          "en": "Skullmania!"
         },
         "1x14": {
           "en": "Street Fight!"
+        },
+        "1x13": {
+          "en": "Wacky Madness & Blazing Battles! (2)"
         },
         "1x15": {
           "en": "The Legendary Program Advance!"
@@ -221,20 +221,20 @@
         "1x16": {
           "en": "The Solo NetNavis!"
         },
-        "1x17": {
-          "en": "Something's Fishy With Commander Beef!"
-        },
         "1x18": {
           "en": "Evil Empress Roll! (1)"
+        },
+        "1x17": {
+          "en": "Something's Fishy With Commander Beef!"
         },
         "1x19": {
           "en": "Evil Empress Roll! (2)"
         },
-        "1x20": {
-          "en": "There's No \"I\" in Team! (1)"
-        },
         "1x21": {
           "en": "There's No \"I\" in Team! (2)"
+        },
+        "1x20": {
+          "en": "There's No \"I\" in Team! (1)"
         },
         "1x22": {
           "en": "That Sinking Feeling!"
@@ -432,14 +432,14 @@
       "omdb": true,
       "imdbRating": "8.4",
       "episodes": {
-        "1x3": {
-          "pt": "A Volta do Destruidor de Aranha."
-        },
         "1x1": {
           "pt": "Noite do Lagarto"
         },
         "1x2": {
           "pt": "A Viúva Negra."
+        },
+        "1x3": {
+          "pt": "A Volta do Destruidor de Aranha."
         },
         "1x4": {
           "pt": "Doutor Octavius: Armado e Perigoso."
@@ -453,17 +453,17 @@
         "1x7": {
           "pt": "Kraven O Caçador."
         },
-        "1x8": {
-          "pt": "A Roupa Alienígena: Parte 1."
-        },
         "1x9": {
           "pt": "A Roupa Alienígena: Parte 2."
         },
-        "1x11": {
-          "pt": "O Duende Macabro: Parte 1."
+        "1x8": {
+          "pt": "A Roupa Alienígena: Parte 1."
         },
         "1x10": {
           "pt": "A Roupa Alienígena: Parte 3."
+        },
+        "1x11": {
+          "pt": "O Duende Macabro: Parte 1."
         },
         "1x12": {
           "pt": "O Duende Macabro: Parte 2."
@@ -471,38 +471,38 @@
         "1x13": {
           "pt": "Dia do Camaleão."
         },
-        "2x1": {
-          "pt": "Os Seis Traiçoeiros (Parte 01)."
-        },
         "2x2": {
           "pt": "Os Seis Traiçoeiros (Parte 02)."
+        },
+        "2x1": {
+          "pt": "Os Seis Traiçoeiros (Parte 01)."
         },
         "2x3": {
           "pt": "Hydroman."
         },
-        "2x4": {
-          "pt": "Morte Aos Mutantes (Parte 01)."
-        },
         "2x5": {
           "pt": "Morte Aos Mutantes (Parte 02)."
+        },
+        "2x4": {
+          "pt": "Morte Aos Mutantes (Parte 01)."
         },
         "2x6": {
           "pt": "Morbius (Parte 01)."
         },
-        "2x7": {
-          "pt": "Morbius (Parte 02)."
-        },
         "2x8": {
           "pt": "Duelo de Caçadores."
+        },
+        "2x7": {
+          "pt": "Morbius (Parte 02)."
         },
         "2x9": {
           "pt": "Blade O Vampiro Caçador."
         },
-        "2x10": {
-          "pt": "O Vampiro Imortal."
-        },
         "2x11": {
           "pt": "Tabuleta do Tempo."
+        },
+        "2x10": {
+          "pt": "O Vampiro Imortal."
         },
         "2x12": {
           "pt": "Devastação dos Tempos."
@@ -628,26 +628,26 @@
         "15x2": {
           "en": "Kick Into Overdrive (2)"
         },
-        "15x3": {
-          "en": "The Underwater World"
-        },
         "15x1": {
           "en": "Kick Into Overdrive (1)"
+        },
+        "15x3": {
+          "en": "The Underwater World"
         },
         "15x6": {
           "en": "Pirate in Pink"
         },
-        "15x4": {
-          "en": "Heart of Blue"
-        },
         "15x5": {
           "en": "Weather or Not"
         },
-        "15x8": {
-          "en": "Both Sides Now"
+        "15x4": {
+          "en": "Heart of Blue"
         },
         "15x7": {
           "en": "At All Costs"
+        },
+        "15x8": {
+          "en": "Both Sides Now"
         },
         "15x9": {
           "en": "Follow the Ranger"
@@ -661,11 +661,65 @@
         "15x12": {
           "en": "Face to Face (2)"
         },
+        "15x13": {
+          "en": "Man of Mercury (1)"
+        },
+        "15x15": {
+          "en": "Behind the Scenes"
+        },
         "15x14": {
           "en": "Man of Mercury (2)"
         },
-        "15x13": {
-          "en": "Man of Mercury (1)"
+        "15x16": {
+          "en": "Just Like Me"
+        },
+        "15x17": {
+          "en": "It's Hammer Time"
+        },
+        "15x18": {
+          "en": "Out of Luck"
+        },
+        "15x20": {
+          "en": "Once a Ranger (1)"
+        },
+        "15x19": {
+          "en": "One Gets Away"
+        },
+        "15x21": {
+          "en": "Once a Ranger (2)"
+        },
+        "15x22": {
+          "en": "One Fine Day"
+        },
+        "15x24": {
+          "en": "Ronny on Empty (2)"
+        },
+        "15x23": {
+          "en": "Ronny on Empty (1)"
+        },
+        "15x27": {
+          "en": "Home and Away (1)"
+        },
+        "15x25": {
+          "en": "Things Not Said"
+        },
+        "15x26": {
+          "en": "Red Ranger Unplugged"
+        },
+        "15x29": {
+          "en": "Way Back When"
+        },
+        "15x30": {
+          "en": "Two Fallen Foes"
+        },
+        "15x28": {
+          "en": "Home and Away (2)"
+        },
+        "15x31": {
+          "en": "Nothing to Lose"
+        },
+        "15x32": {
+          "en": "Crown and Punishment"
         }
       }
     },
@@ -681,20 +735,20 @@
         "1x1": {
           "en": "Remnant Island"
         },
-        "1x2": {
-          "en": "The Journey"
-        },
         "1x3": {
           "en": "The First Friend"
         },
-        "1x6": {
-          "en": "Dyce's Rebellion"
+        "1x2": {
+          "en": "The Journey"
         },
         "1x4": {
           "en": "The Barracuda"
         },
         "1x5": {
           "en": "Industria"
+        },
+        "1x6": {
+          "en": "Dyce's Rebellion"
         },
         "1x7": {
           "en": "Chase"
@@ -708,17 +762,17 @@
         "1x11": {
           "en": "Flight"
         },
-        "1x10": {
-          "en": "Dr. Lao"
-        },
         "1x12": {
           "en": "Core Block"
         },
-        "1x13": {
-          "en": "High Harbor"
+        "1x10": {
+          "en": "Dr. Lao"
         },
         "1x14": {
           "en": "A Day on the Island"
+        },
+        "1x13": {
+          "en": "High Harbor"
         },
         "1x15": {
           "en": "Wasteland"
