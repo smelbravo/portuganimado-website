@@ -22,18 +22,24 @@ const ptSynopsis={
 "demo-regresso":"Nobita tem de aprender a viver sem Doraemon enquanto o seu amigo se prepara para regressar ao futuro.",
 "demo-oliver":"A equipa japonesa viaja até à Europa para disputar um encontro internacional, onde Oliver e os seus colegas descobrem adversários com uma técnica e capacidade que ainda não conheciam."
 };
-function filmFor(e){return filmData[e.id]||{}}
-function filmDescription(e){return filmFor(e).overviewPT??ptSynopsis[e.id]??e.desc}
-function filmPoster(e){return posterRegions.url(filmFor(e))}
+function filmFor(e){
+ const data=filmData[e.id]||{};
+ return e.editorial?editorialFilm(data,e.editorial):data;
+}
+function filmDescription(e){return e.manualDescription??filmFor(e).overviewPT??ptSynopsis[e.id]??e.desc}
+function filmPoster(e){return e.editorial?.cover||posterRegions.url(filmFor(e))}
 function filmRating(e){let f=filmFor(e),n=Number(f.imdbRating);return n>0&&n<=10?n.toLocaleString("pt-PT",{minimumFractionDigits:1,maximumFractionDigits:1}):""}
-function posterCredit(e){let f=filmFor(e);const verified=posterRegions.credit(f);if(verified)return verified;if(f.localizedPoster && filmPoster(e)===f.localizedPoster)return {name:"TMDB",url:"https://www.themoviedb.org/"};if(f.ptPoster)return {name:f.ptPosterCredit,url:f.ptPosterSource};if(f.localPoster||f.poster)return {name:"Cinemeta / Metahub",url:"https://www.stremio.com/"};return null}
+function posterCredit(e){
+ const manual=e.editorial;
+ if(manual?.cover || manual?.credit || manual?.creditUrl)return {name:manual.credit||"Cartaz editorial",url:manual.creditUrl||manual.cover||filmPoster(e)};
+ let f=filmFor(e);const verified=posterRegions.credit(f);if(verified)return verified;if(f.localizedPoster && filmPoster(e)===f.localizedPoster)return {name:"TMDB",url:"https://www.themoviedb.org/"};if(f.ptPoster)return {name:f.ptPosterCredit,url:f.ptPosterSource};if(f.localPoster||f.poster)return {name:"Cinemeta / Metahub",url:"https://www.stremio.com/"};return null}
 async function requestJSON(url,options={}){
  const controller=new AbortController(),timer=setTimeout(()=>controller.abort(),9000);
  try{let r=await fetch(url,{...options,signal:controller.signal,credentials:"omit",referrerPolicy:"no-referrer"});if(!r.ok)throw Error("HTTP "+r.status);return await r.json()}finally{clearTimeout(timer)}
 }
 function tmdbRequest(path){const key=metadataKeys.tmdb;let url=new URL("https://api.themoviedb.org/3/"+path);const token=key.length>40; if(!token)url.searchParams.set("api_key",key);return requestJSON(url,{headers:token?{Authorization:"Bearer "+key}:{}})}
 async function refreshFilm(e){
- let f=filmFor(e);if(!f.imdb&&!f.tmdbOverride)return;
+ let f=filmData[e.id]||{};if(!f.imdb&&!f.tmdbOverride)return;
  const cacheKey=e.id+"|"+Boolean(metadataKeys.tmdb)+"|"+Boolean(metadataKeys.omdb);
  if(filmRequests.has(cacheKey))return filmRequests.get(cacheKey);
  const work=(async()=>{

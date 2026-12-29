@@ -34,13 +34,15 @@ function openEpisodeEditor(record,film,inDraft=false){
  const numbered=episodeNames.numbered(record.files);
  const initial=titlesForFiles(record.episodeTitles,record.files);
  const edits={...initial};
+ const originals=titlesForFiles(record.episodeTitlesEN,record.files);
+ const english={...originals};
  const names={...record.seasonNames};
  const nameField=field("seasonName");
  const changesCount=()=>changed().length+[...seasons].filter(n=>names[n]!==record.seasonNames?.[n]).length;
  const item=applyRatings({...film});
  const lines=[];
  let saving=false;
- const changed=()=>Array.from(numbered.keys()).filter(key=>initial[key]!==edits[key]);
+ const changed=()=>Array.from(numbered.keys()).filter(key=>initial[key]!==edits[key]||english[key]!==originals[key]);
  const fold=value=>value.normalize("NFD").replace(/\p{M}/gu,"").toLowerCase();
  const section=document.createElement("div");
  field("episodesSeries").textContent=seriesTitle;
@@ -84,8 +86,8 @@ function openEpisodeEditor(record,film,inDraft=false){
         category==="manual" && manual ||
         category==="translate" && !manual && source.text && source.source.endsWith("EN") ||
         category==="missing" && !manual && !source.text ||
-        category==="changed" && manual!==initial[key];
-     const searchable=fold([key,"Episódio "+file.number,source.text,manual,file.name].join(" "));
+        category==="changed" && (manual!==initial[key]||english[key]!==originals[key]);
+     const searchable=fold([key,"Episódio "+file.number,source.text,manual,english[key],file.name].join(" "));
      row.hidden=!!(season.value && Number(season.value)!==file.season) || !matchesFilter || !( /^\d+$/.test(query) ? Number(query)===file.number : searchable.includes(query));
    }
    empty.hidden=lines.some(line=>!line.row.hidden);
@@ -108,6 +110,19 @@ function openEpisodeEditor(record,film,inDraft=false){
    input.setAttribute("aria-label","Título personalizado · "+label);
    input.value=edits[key]||"";
    reset.setAttribute("aria-label","Automático · "+label);
+   const original=document.createElement("input");
+   original.lang="en";
+   original.maxLength=180;
+   original.setAttribute("aria-label","Original em inglês · "+label);
+   original.placeholder="Título em inglês (opcional)";
+   original.value=english[key]||"";
+   input.after(original);
+   original.oninput=()=>{
+     if(original.value.trim())english[key]=original.value.trim();
+     else delete english[key];
+     render();
+     updateCount();
+   };
    const line={file,key,row,input};
    function render(){
      line.source=episodeNames.automatic(record,file,item);
@@ -116,7 +131,7 @@ function openEpisodeEditor(record,film,inDraft=false){
      row.querySelector("a").href=lookupLink(file,line.source);
      row.querySelector("a").setAttribute("aria-label","Pesquisar · "+label);
      reset.disabled=!edits[key];
-     row.classList.toggle("changed-title",edits[key]!==initial[key]);
+     row.classList.toggle("changed-title",edits[key]!==initial[key]||english[key]!==originals[key]);
      row.title=file.name;
    }
    input.oninput=()=>{
@@ -159,11 +174,17 @@ function openEpisodeEditor(record,film,inDraft=false){
  field("leaveEpisodes").onclick=leave;
  save.onclick=async()=>{
    if(saving || !localEditor || !changesCount())return;
-   let titles;
-   try{titles=episodeNames.validate(edits,record.files)}
+   let titles,episodeTitlesEN;
+   try{
+     titles=episodeNames.validate(edits,record.files);
+     episodeTitlesEN=episodeNames.validate(english,record.files);
+   }
    catch{feedback.textContent="Usa um título de até 180 caracteres, sem quebras de linha.";return}
    const count=changesCount();
    if(inDraft){
+     draft.episodeTitlesEN={...draft.previous?.episodeTitlesEN,...draft.episodeTitlesEN};
+     for(const key of numbered.keys())delete draft.episodeTitlesEN[key];
+     Object.assign(draft.episodeTitlesEN,episodeTitlesEN);
      draft.seasonNames=names;
      draft.episodeTitles={...draft.previous?.episodeTitles,...draft.episodeTitles};
      for(const key of numbered.keys())delete draft.episodeTitles[key];
@@ -178,15 +199,17 @@ function openEpisodeEditor(record,film,inDraft=false){
    feedback.textContent="A guardar os títulos…";
    try{
      const response=await fetch("/catalog",{method:"POST",headers:{"Content-Type":"application/json"},
-       body:JSON.stringify({action:"episodeTitles",id:record.id,previous:record,seasonNames:names,episodeTitles:titles})});
+       body:JSON.stringify({action:"episodeTitles",id:record.id,previous:record,seasonNames:names,episodeTitlesEN,episodeTitles:titles})});
      if(response.status===409)throw Error("O catálogo mudou. Copia as traduções e recarrega o editor antes de guardar.");
      if(!response.ok)throw Error("Não foi possível guardar. Confirma que abriste o editor local atualizado.");
      const saved=await response.json();
      delete record.episodeTitles;
+     delete record.episodeTitlesEN;
      delete record.seasonNames;
      Object.assign(record,saved);
      const entry=entries.find(e=>e.id===record.id);
      entry.seasonNames=record.seasonNames||{};
+     entry.episodeTitlesEN=record.episodeTitlesEN||{};
      entry.episodeTitles=record.episodeTitles||{};
      clearReview();
      dialog.close();

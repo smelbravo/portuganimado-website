@@ -21,7 +21,7 @@ function installArchive(record) {
  const episodeTitles=record.episodeTitles||{};
  const base=archiveDefaults.get(id);
  const automatic=catalogTypes.automatic(film||filmData[id],base);
- const classification={dubbingPage:record.dubbingPage,episodeTitlesEN:record.episodeTitlesEN,seasonNames:record.seasonNames||{},format:record.format||automatic.format,type:record.category||automatic.category};
+ const classification={editorial:record.editorial,manualDescription:record.manualDescription,hidden:record.hidden===true,dubbingPage:record.dubbingPage,episodeTitlesEN:record.episodeTitlesEN,seasonNames:record.seasonNames||{},format:record.format||automatic.format,type:record.category||automatic.category};
  const volume=record.tmdbOverride?.kind==="movie" && catalogTypes.isSeries(classification.format);
  classification.tmdbVolume=volume?record.tmdbOverride.id:null;
  const entry = {id,title,year:record.year,...classification,
@@ -38,6 +38,9 @@ function installArchive(record) {
    if(film?.tmdbId!==data.tmdbId)delete data.tmdbRating;
    filmData[id]=data;
  }
+ if(record.editorial?.quality)entry.quality=record.editorial.quality;
+ if(record.editorial?.genres)entry.genre=record.editorial.genres.split(",")[0].trim();
+ if(record.localOnly){entry.live=false;entry.source="Catálogo local";entry.approved=null}
  const index = entries.findIndex(item => item.id===id);
  if(index<0) entries.unshift(entry);
  else if(!film) {
@@ -45,7 +48,9 @@ function installArchive(record) {
    return;
  }
  else entries[index]={...entries[index],title,year:record.year,desc:record.description,...classification,lang:entry.lang,authorized:entry.authorized,approved:files,episodeTitles};
- filmData[id]={...(record.tmdbOverride&&!volume?filmData[id]:film),overviewPT:record.description};
+ if(record.editorial?.quality)entries[index].quality=entry.quality;
+ if(record.editorial?.genres)entries[index].genre=entry.genre;
+ filmData[id]={...(record.tmdbOverride&&!volume?filmData[id]:film),overviewPT:film?.overviewPT||record.description};
 }
 
 function episodeInfo(file){return episodeNames.info(file)}

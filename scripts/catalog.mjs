@@ -1,4 +1,5 @@
 import "../classification.js";
+import "../editorial.js";
 import fs from "node:fs/promises";
 import "../episodes.js";
 
@@ -66,7 +67,7 @@ export async function save(req,res,port) {
       body+=chunk;
       if(body.length>500000) throw Error();
     }
-    const {id,title,year,description,film,files,language,seasonNames,tmdbOverride,previous,episodeTitles,action,format,category,gallery,extras,introSeconds,episodeIntros}=JSON.parse(body);
+    const {id,title,year,description,film,files,editorial,hidden,manualDescription,localOnly,language,seasonNames,tmdbOverride,previous,episodeTitles,episodeTitlesEN,action,format,category,gallery,extras,introSeconds,episodeIntros}=JSON.parse(body);
     if(!/^[\w][\w.-]{0,99}$/.test(id))throw Error();
     const source=(await fs.readFile(file,'utf8')).trim();
     if(!source.startsWith(prefix)) throw Error();
@@ -94,12 +95,34 @@ export async function save(req,res,port) {
       record=withEpisodeTitles(items[index],episodeTitles);
     }else{
       if(action!==undefined)throw Error();
-      if(typeof title!=='string' || !title.trim() ||
+      if(typeof title!=='string' || !title.trim() || title.length>160 ||
          typeof description!=='string' || !/^\d{4}$|^—$/.test(year) ||
-         !Array.isArray(files) || !files.every(x=>typeof x==='string' && /\.(mp4|webm|ogv)$/i.test(x))) throw Error();
+         !Array.isArray(files) || new Set(files).size!==files.length || !files.every(x=>typeof x==='string' && /\.(mp4|webm|ogv)$/i.test(x))) throw Error();
       record=withEpisodeTitles({...items[index],id,title,year,description,film,files},episodeTitles??items[index]?.episodeTitles??{});
+      if(editorial!==undefined){
+        const values=globalThis.cleanEditorial(editorial);
+        if(Object.keys(values).length)record.editorial=values;
+        else delete record.editorial;
+      }
+      if(items[index]?.localOnly && files.length)throw Error();
+      if(localOnly===true){
+        if(files.length || (index<0 && !/^local-[a-f0-9-]{36}$/.test(id)))throw Error();
+        record.localOnly=true;
+      }
+      if(hidden===true)record.hidden=true;
+      else if(hidden===false)delete record.hidden;
+      if(manualDescription!==undefined){
+        if(manualDescription===null)delete record.manualDescription;
+        else if(typeof manualDescription==="string" && manualDescription.length<=12000)record.manualDescription=manualDescription;
+        else throw Error();
+      }
       if(format!==undefined || category!==undefined)
         record=globalThis.catalogTypes.classify(record,format===undefined?record.format??null:format,category===undefined?record.category??null:category);
+    }
+    if(episodeTitlesEN!==undefined){
+      const english=episodeNames.validate(episodeTitlesEN,record.files);
+      if(Object.keys(english).length)record.episodeTitlesEN=english;
+      else delete record.episodeTitlesEN;
     }
     if(tmdbOverride!==undefined){
       if(tmdbOverride===null)delete record.tmdbOverride;
@@ -134,7 +157,7 @@ export async function save(req,res,port) {
     }
     if(!action){
       if(items[index]?.title!==title || items[index]?.year!==year)delete record.dubbingPage;
-      if(!record.dubbingPage){
+      if(!record.dubbingPage && !record.editorial?.wiki && !record.editorial?.dubbingCast){
         try{
           const page=await findDubbingPage(title,year);
           if(page)record.dubbingPage=page;

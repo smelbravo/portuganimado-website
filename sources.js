@@ -1,5 +1,5 @@
 const wikiRoot="https://wikidobragens.fandom.com/pt/";
-const dubPage=e=>e.dubbingPage||dubbingPages[e.id];
+const dubPage=e=>e.editorial?.wiki?{url:e.editorial.wiki}:e.dubbingPage||dubbingPages[e.id];
 
 function tmdbLink(e){
  if(e.tmdbVolume)return '<a class="film-rating tmdb-link" target="_blank" rel="noopener noreferrer" href="https://www.themoviedb.org/movie/'+Number(e.tmdbVolume)+'"><b>TMDB · Volume</b> ↗</a>';
@@ -73,6 +73,11 @@ function dubFields(raw){
 
 const dubRequests=new Map();
 async function dubbingCredits(page){
+ if(page.url){
+   const title=decodeURIComponent(new URL(page.url).pathname.slice("/pt/wiki/".length)).replaceAll("_"," ");
+   const data=await requestJSON(wikiRoot+"api.php?action=parse&prop=wikitext&format=json&origin=*&redirects=1&page="+encodeURIComponent(title));
+   return dubFields(data.parse.wikitext["*"]);
+ }
  try{
    if(!dubRequests.has(page.page)){
      const url=wikiRoot+"api.php?action=parse&prop=wikitext&format=json&origin=*&pageid="+page.page;
@@ -83,23 +88,28 @@ async function dubbingCredits(page){
    }
    return await dubRequests.get(page.page);
  }catch(error){
-   dubRequests.delete(page.page);
+   if(page)dubRequests.delete(page.page);
    throw error;
  }
 }
 async function loadDubbing(e,container){
  const page=dubPage(e);
- if(!page)return;
+ const castText=e.editorial?.dubbingCast;
+ if(!page && !castText)return;
  const box=document.createElement("section");
  box.className="box dub-sheet";
  box.innerHTML='<h3>Dobragem portuguesa</h3><p class="small">A consultar a versão portuguesa…</p><dl class="movie-info"></dl><a class="secondary" target="_blank" rel="noopener noreferrer">Wiki Dobragens Portuguesas ↗</a>';
- box.querySelector("a").href=wikiRoot+"wiki/"+encodeURIComponent(page.title.replaceAll(" ","_"));
+ if(!page)box.querySelector("a").hidden=true;
+ else box.querySelector("a").href=page.url||wikiRoot+"wiki/"+encodeURIComponent(page.title.replaceAll(" ","_"));
  container.append(box);
  const status=box.querySelector("p");
  try{
-   const rows=await dubbingCredits(page);
+   const rows=castText?castText.split(/\r?\n/).filter(line=>line.trim()).map(line=>{
+     const [character,voice]=line.split("|");
+     return ["Voz",voice.trim(),character.trim()];
+   }):await dubbingCredits(page);
    if(!box.isConnected)return;
-   status.textContent=rows.length?"Créditos da obra por edição, segundo a Wiki Dobragens Portuguesas. A edição do vídeo pode variar.":"Consulta a ficha da Wiki para ver os créditos.";
+   status.textContent=castText?"Elenco português indicado na ficha editorial.":rows.length?"Créditos da obra por edição, segundo a Wiki Dobragens Portuguesas. A edição do vídeo pode variar.":"Consulta a ficha da Wiki para ver os créditos.";
    const toggle=document.createElement("button");
    toggle.className="secondary";
    toggle.type="button";
@@ -137,7 +147,7 @@ async function loadDubbing(e,container){
      box.querySelector("a").before(toggle);
    }
  }catch{
-   dubRequests.delete(page.page);
+   if(page)dubRequests.delete(page.page);
    status.textContent="A API está indisponível. Consulta a ficha na Wiki.";
  }
 }

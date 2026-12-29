@@ -1,3 +1,9 @@
+import {parseContent} from "./site.mjs";
+const allowedFiles=["catalog.js","site-content.js"];
+function safeDiff(diff){
+ const files=diff.split("\n");
+ return files.every(file=>allowedFiles.includes(file));
+}
 import {execFile} from 'node:child_process';
 import {promisify} from 'node:util';
 import {readFile} from 'node:fs/promises';
@@ -28,12 +34,20 @@ export function changes(before,after){
   for(const item of after){
     const previous=old.get(item.id);
     if(JSON.stringify(previous)!==JSON.stringify(item)){
-      const keys=new Set([...Object.keys(previous?.episodeTitles||{}),...Object.keys(item.episodeTitles||{})]);
-      const titles=[...keys].filter(key=>previous?.episodeTitles?.[key]!==item.episodeTitles?.[key]).length;
-      const titlesOnly=titles>0 && JSON.stringify({...previous,episodeTitles:null})===JSON.stringify({...item,episodeTitles:null});
-      const classification=[["format","Formato"],["category","Tipo"]]
+      const keys=new Set([previous,item].flatMap(record=>[
+        ...Object.keys(record?.episodeTitles||{}),...Object.keys(record?.episodeTitlesEN||{})
+      ]));
+      const titles=[...keys].filter(key=>previous?.episodeTitles?.[key]!==item.episodeTitles?.[key] ||
+        previous?.episodeTitlesEN?.[key]!==item.episodeTitlesEN?.[key]).length;
+      const titlesOnly=titles>0 && JSON.stringify({...previous,episodeTitles:null,episodeTitlesEN:null})===JSON.stringify({...item,episodeTitles:null,episodeTitlesEN:null});
+      const classification=[["format","Formato"],["category","Tipo"],["language","Idioma"]]
         .filter(([key])=>previous?.[key]!==item[key])
         .map(([key,label])=>label+": "+(previous?.[key]||"Automático")+" → "+(item[key]||"Automático"));
+      if(!!previous?.hidden!==!!item.hidden)classification.push(item.hidden?"Ocultar":"Voltar a mostrar");
+      const dataKeys=new Set([...Object.keys(previous?.editorial||{}),...Object.keys(item.editorial||{})]);
+      for(const field of dataKeys){
+        if(previous?.editorial?.[field]!==item.editorial?.[field])classification.push(editorialFields[field]?.[0]||field);
+      }
       result.push({id:item.id,title:item.title||item.id,classification,action:titlesOnly?"Títulos":previous?"Editar":"Adicionar",
         videos:item.files.length,was:previous?.files.length||0,titles});
     }
@@ -54,14 +68,20 @@ async function inspect(){
   if(pending){
     const parent=await git("rev-parse","HEAD^");
     if(parent!==remote || await git("log","-1","--format=%s")!=="Atualizar catálogo pelo editor" ||
-       await git("diff","--name-only",remote,head)!=="catalog.js")
+       !safeDiff(await git("diff","--name-only",remote,head)))
       throw Error("O GitHub e a cópia local divergem. Sincroniza main antes de publicar.");
   }
   if(await git("diff","--cached","--name-only"))throw Error("Há alterações preparadas no Git. Revê-as antes de publicar.");
   const before=records(await git("show",remote+":catalog.js"));
   const after=records(await readFile(new URL('../catalog.js',import.meta.url),"utf8"));
   const hash=await git("hash-object","catalog.js");
-  return {version:[remote,head,hash].join(":"),items:changes(before,after),pending,head,hash};
+  const siteHash=await git("hash-object","site-content.js");
+  const original=parseContent(await git("show",remote+":site-content.js"));
+  const edited=parseContent(await readFile(new URL("../site-content.js",import.meta.url),"utf8"));
+  const items=changes(before,after);
+  const fields=Object.keys(siteSchema).filter(key=>original[key]!==edited[key]).map(key=>siteSchema[key][0]);
+  if(fields.length)items.push({id:"site",title:"Conteúdo do site",classification:fields,action:"Site",videos:0,was:0,titles:0});
+  return {version:[remote,head,hash,siteHash].join(":"),items,pending,head,hash,siteHash};
 }
 
 export async function publish(req,res,port){
@@ -83,14 +103,14 @@ export async function publish(req,res,port){
     if(body.action!=="publish" || body.version!==plan.version || (!plan.items.length&&!plan.pending))
       throw Error("Volta a rever as alterações antes de publicar.");
     await run(process.execPath,["scripts/check.mjs"],{cwd,timeout:30000,windowsHide:true});
-    if(await git("hash-object","catalog.js")!==plan.hash)throw Error("A ficha mudou. Revê as alterações.");
-    if((await git("rev-parse","HEAD:catalog.js"))!==plan.hash){
-      await git("commit","--only","-m","Atualizar catálogo pelo editor","--","catalog.js");
+    if(await git("hash-object","site-content.js")!==plan.siteHash || await git("hash-object","catalog.js")!==plan.hash)throw Error("A ficha mudou. Revê as alterações.");
+    if(await git("rev-parse","HEAD:site-content.js")!==plan.siteHash || await git("rev-parse","HEAD:catalog.js")!==plan.hash){
+      await git("commit","--only","-m","Atualizar catálogo pelo editor","--",...allowedFiles);
     }
     const commit=await git("rev-parse","HEAD");
-    if(await git("rev-parse","HEAD:catalog.js")!==plan.hash ||
+    if(await git("rev-parse","HEAD:site-content.js")!==plan.siteHash || await git("rev-parse","HEAD:catalog.js")!==plan.hash ||
        await git("rev-parse","HEAD^")!==plan.version.split(":")[0] ||
-       await git("diff","--name-only","HEAD^","HEAD")!=="catalog.js")
+       !safeDiff(await git("diff","--name-only","HEAD^","HEAD")))
       throw Error("O histórico mudou. Confirma o commit antes de enviar.");
     await git("push","origin",commit+":refs/heads/main");
     res.end(JSON.stringify({commit}));
