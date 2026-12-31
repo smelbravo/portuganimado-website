@@ -1,5 +1,5 @@
 {
-  "updated": "2026-12-30",
+  "updated": "2026-12-31",
   "items": {
     "tt0293731": {
       "tmdbId": 11235,
@@ -19,11 +19,11 @@
         "1x3": {
           "en": "Running Scared"
         },
-        "1x4": {
-          "en": "The Legendary Medafighter"
-        },
         "1x5": {
           "en": "The Old Man and the Sea Monster"
+        },
+        "1x4": {
+          "en": "The Legendary Medafighter"
         },
         "1x6": {
           "en": "Spaceship Superstars"
@@ -40,20 +40,20 @@
         "1x10": {
           "en": "For Better for Worse (1)"
         },
+        "1x11": {
+          "en": "For Better for Worse (2)"
+        },
         "1x12": {
           "en": "Mystery Medabot"
         },
-        "1x11": {
-          "en": "For Better for Worse (2)"
+        "2x1": {
+          "en": "Kilobot Rising"
         },
         "1x13": {
           "en": "For Love or Robattle"
         },
         "2x2": {
           "en": "Fighting Temptation"
-        },
-        "2x1": {
-          "en": "Kilobot Rising"
         },
         "2x3": {
           "en": "What the World Needs Now [a.k.a. Who is the Mystery Medafighter]"
@@ -64,11 +64,11 @@
         "2x5": {
           "en": "Scoop of the Century"
         },
-        "2x6": {
-          "en": "Robbed Zombies"
-        },
         "2x7": {
           "en": "Lights, Camera... Robattle!"
+        },
+        "2x6": {
+          "en": "Robbed Zombies"
         },
         "2x8": {
           "en": "Dark Alliance (1)"
@@ -82,38 +82,38 @@
         "2x11": {
           "en": "Erika's Secret Garden"
         },
-        "2x12": {
-          "en": "Metabee's Out of Body Experience"
-        },
         "2x13": {
           "en": "The Bee Rescues the Honey"
+        },
+        "2x12": {
+          "en": "Metabee's Out of Body Experience"
         },
         "2x14": {
           "en": "A Night In The Medabot Junkyard"
         },
-        "2x15": {
-          "en": "Once A Medafighter (1)"
-        },
         "2x16": {
           "en": "Once A Medafighter (2)"
+        },
+        "2x15": {
+          "en": "Once A Medafighter (1)"
         },
         "2x17": {
           "en": "Title Flight"
         },
-        "2x18": {
-          "en": "The Agony of the Cheat"
-        },
         "2x19": {
           "en": "It's the Medafighter Way"
+        },
+        "2x18": {
+          "en": "The Agony of the Cheat"
         },
         "2x20": {
           "en": "Fall from Grace (1)"
         },
-        "2x22": {
-          "en": "Mystery Medafighter Unmasked?"
-        },
         "2x21": {
           "en": "Fall from Grace (2)"
+        },
+        "2x22": {
+          "en": "Mystery Medafighter Unmasked?"
         },
         "2x23": {
           "en": "The Truth About Charlie"
@@ -127,14 +127,14 @@
         "2x26": {
           "en": "Thanks for the Memories"
         },
-        "2x28": {
-          "en": "The Medabot Straight Line Marathon"
-        },
         "2x27": {
           "en": "How Spyke Got His Style Back"
         },
         "2x29": {
           "en": "Kung Fu For Thought"
+        },
+        "2x28": {
+          "en": "The Medabot Straight Line Marathon"
         },
         "2x30": {
           "en": "Erika to the Rescue"
@@ -154,11 +154,11 @@
         "2x35": {
           "en": "Winner Take All"
         },
-        "2x36": {
-          "en": "Transfusion Confusion"
-        },
         "2x37": {
           "en": "Gryphoon Doom"
+        },
+        "2x36": {
+          "en": "Transfusion Confusion"
         },
         "2x38": {
           "en": "Final Goodbyes"
@@ -173,23 +173,23 @@
       "imdbRating": "6.8",
       "tmdbId": 5653,
       "episodes": {
-        "1x3": {
-          "en": "Traffic Signal Chaos!"
+        "1x2": {
+          "en": "Subway Scramble!"
         },
         "1x1": {
           "en": "Jack In! MegaMan!"
         },
-        "1x2": {
-          "en": "Subway Scramble!"
+        "1x3": {
+          "en": "Traffic Signal Chaos!"
         },
-        "1x5": {
-          "en": "Robotic Fish Gone Wild!"
+        "1x4": {
+          "en": "Count to Three!"
         },
         "1x6": {
           "en": "Ice Ice Baby!"
         },
-        "1x4": {
-          "en": "Count to Three!"
+        "1x5": {
+          "en": "Robotic Fish Gone Wild!"
         },
         "1x7": {
           "en": "Game Off!"
@@ -221,26 +221,26 @@
         "1x16": {
           "en": "The Solo NetNavis!"
         },
-        "1x18": {
-          "en": "Evil Empress Roll! (1)"
-        },
         "1x17": {
           "en": "Something's Fishy With Commander Beef!"
+        },
+        "1x18": {
+          "en": "Evil Empress Roll! (1)"
         },
         "1x20": {
           "en": "There's No \"I\" in Team! (1)"
         },
-        "1x21": {
-          "en": "There's No \"I\" in Team! (2)"
-        },
         "1x19": {
           "en": "Evil Empress Roll! (2)"
         },
-        "1x22": {
-          "en": "That Sinking Feeling!"
+        "1x21": {
+          "en": "There's No \"I\" in Team! (2)"
         },
         "1x23": {
           "en": "PharaohMan Reborn!"
+        },
+        "1x22": {
+          "en": "That Sinking Feeling!"
         },
         "1x24": {
           "en": "Rebuilding MegaMan!"
@@ -263,11 +263,11 @@
         "1x30": {
           "en": "Don't Mess with Mama Zap!"
         },
-        "1x32": {
-          "en": "NetCity!"
-        },
         "1x31": {
           "en": "The Great Curry NetBattle!"
+        },
+        "1x32": {
+          "en": "NetCity!"
         },
         "1x33": {
           "en": "The Virus Factory!"
@@ -290,14 +290,17 @@
         "1x39": {
           "en": "Guess Who's Coming to NetBattle?!"
         },
-        "1x41": {
-          "en": "The Incredible Rush!"
-        },
         "1x40": {
           "en": "Chess Mess!"
         },
+        "1x41": {
+          "en": "The Incredible Rush!"
+        },
         "1x42": {
           "en": "Working for Grave!"
+        },
+        "1x43": {
+          "en": "Take Me Out to the Ball Game!"
         },
         "1x44": {
           "en": "KnightMan's Betrayal!"
@@ -305,17 +308,14 @@
         "1x45": {
           "en": "To the Moon!"
         },
-        "1x43": {
-          "en": "Take Me Out to the Ball Game!"
-        },
-        "1x48": {
-          "en": "The VirusBeast!"
-        },
         "1x46": {
           "en": "Mr. Wily's Legacy"
         },
         "1x47": {
           "en": "The NetMobile Grand Prix!"
+        },
+        "1x48": {
+          "en": "The VirusBeast!"
         },
         "1x50": {
           "en": "Bass!"
@@ -432,23 +432,23 @@
       "omdb": true,
       "imdbRating": "8.4",
       "episodes": {
+        "1x3": {
+          "pt": "A Volta do Destruidor de Aranha."
+        },
         "1x2": {
           "pt": "A Viúva Negra."
         },
         "1x1": {
           "pt": "Noite do Lagarto"
         },
-        "1x3": {
-          "pt": "A Volta do Destruidor de Aranha."
-        },
         "1x5": {
           "pt": "A Ameaça de Mysterio."
         },
-        "1x6": {
-          "pt": "A Picada do Escorpião."
-        },
         "1x4": {
           "pt": "Doutor Octavius: Armado e Perigoso."
+        },
+        "1x6": {
+          "pt": "A Picada do Escorpião."
         },
         "1x7": {
           "pt": "Kraven O Caçador."
@@ -468,11 +468,11 @@
         "1x12": {
           "pt": "O Duende Macabro: Parte 2."
         },
-        "2x1": {
-          "pt": "Os Seis Traiçoeiros (Parte 01)."
-        },
         "1x13": {
           "pt": "Dia do Camaleão."
+        },
+        "2x1": {
+          "pt": "Os Seis Traiçoeiros (Parte 01)."
         },
         "2x2": {
           "pt": "Os Seis Traiçoeiros (Parte 02)."
@@ -480,11 +480,11 @@
         "2x3": {
           "pt": "Hydroman."
         },
-        "2x5": {
-          "pt": "Morte Aos Mutantes (Parte 02)."
-        },
         "2x4": {
           "pt": "Morte Aos Mutantes (Parte 01)."
+        },
+        "2x5": {
+          "pt": "Morte Aos Mutantes (Parte 02)."
         },
         "2x6": {
           "pt": "Morbius (Parte 01)."
@@ -495,17 +495,14 @@
         "2x8": {
           "pt": "Duelo de Caçadores."
         },
-        "2x10": {
-          "pt": "O Vampiro Imortal."
-        },
         "2x9": {
           "pt": "Blade O Vampiro Caçador."
         },
+        "2x10": {
+          "pt": "O Vampiro Imortal."
+        },
         "2x11": {
           "pt": "Tabuleta do Tempo."
-        },
-        "2x14": {
-          "pt": "O Pesadelo Final."
         },
         "2x12": {
           "pt": "Devastação dos Tempos."
@@ -513,20 +510,23 @@
         "2x13": {
           "pt": "O Gemido da Criatura."
         },
+        "2x14": {
+          "pt": "O Pesadelo Final."
+        },
         "3x1": {
           "pt": "Doutor Strange."
-        },
-        "3x3": {
-          "pt": "O Ataque do Octobot."
         },
         "3x2": {
           "pt": "Faça um Desejo."
         },
-        "3x4": {
-          "pt": "Chega O Duende Verde."
+        "3x3": {
+          "pt": "O Ataque do Octobot."
         },
         "3x5": {
           "pt": "Homens Foguetes."
+        },
+        "3x4": {
+          "pt": "Chega O Duende Verde."
         },
         "3x6": {
           "pt": "Enganado."
@@ -540,14 +540,14 @@
         "3x9": {
           "pt": "Tombstone."
         },
-        "3x11": {
-          "pt": "Carnage."
-        },
         "3x10": {
           "pt": "O Venom Volta."
         },
         "3x12": {
           "pt": "A Mancha."
+        },
+        "3x11": {
+          "pt": "Carnage."
         },
         "3x13": {
           "pt": "A Guerra dos Duendes."
@@ -625,20 +625,20 @@
       "omdb": true,
       "imdbRating": "5.5",
       "episodes": {
+        "15x3": {
+          "en": "The Underwater World"
+        },
         "15x2": {
           "en": "Kick Into Overdrive (2)"
         },
         "15x1": {
           "en": "Kick Into Overdrive (1)"
         },
-        "15x3": {
-          "en": "The Underwater World"
+        "15x4": {
+          "en": "Heart of Blue"
         },
         "15x5": {
           "en": "Weather or Not"
-        },
-        "15x4": {
-          "en": "Heart of Blue"
         },
         "15x6": {
           "en": "Pirate in Pink"
@@ -670,29 +670,29 @@
         "15x15": {
           "en": "Behind the Scenes"
         },
-        "15x17": {
-          "en": "It's Hammer Time"
-        },
         "15x16": {
           "en": "Just Like Me"
+        },
+        "15x17": {
+          "en": "It's Hammer Time"
         },
         "15x18": {
           "en": "Out of Luck"
         },
-        "15x20": {
-          "en": "Once a Ranger (1)"
-        },
         "15x19": {
           "en": "One Gets Away"
+        },
+        "15x20": {
+          "en": "Once a Ranger (1)"
         },
         "15x21": {
           "en": "Once a Ranger (2)"
         },
-        "15x23": {
-          "en": "Ronny on Empty (1)"
-        },
         "15x22": {
           "en": "One Fine Day"
+        },
+        "15x23": {
+          "en": "Ronny on Empty (1)"
         },
         "15x24": {
           "en": "Ronny on Empty (2)"
@@ -732,35 +732,32 @@
       "omdb": true,
       "imdbRating": "8.8",
       "episodes": {
-        "1x1": {
-          "en": "Remnant Island"
-        },
         "1x3": {
           "en": "The First Friend"
+        },
+        "1x1": {
+          "en": "Remnant Island"
         },
         "1x2": {
           "en": "The Journey"
         },
-        "1x4": {
-          "en": "The Barracuda"
+        "1x5": {
+          "en": "Industria"
         },
         "1x6": {
           "en": "Dyce's Rebellion"
         },
-        "1x5": {
-          "en": "Industria"
+        "1x4": {
+          "en": "The Barracuda"
         },
         "1x7": {
           "en": "Chase"
         },
-        "1x9": {
-          "en": "The Salvage Ship"
-        },
         "1x8": {
           "en": "Escape"
         },
-        "1x11": {
-          "en": "Flight"
+        "1x9": {
+          "en": "The Salvage Ship"
         },
         "1x10": {
           "en": "Dr. Lao"
@@ -768,29 +765,32 @@
         "1x12": {
           "en": "Core Block"
         },
+        "1x11": {
+          "en": "Flight"
+        },
+        "1x13": {
+          "en": "High Harbor"
+        },
         "1x14": {
           "en": "A Day on the Island"
         },
         "1x15": {
           "en": "Wasteland"
         },
-        "1x13": {
-          "en": "High Harbor"
-        },
         "1x16": {
           "en": "Their Hut"
-        },
-        "1x17": {
-          "en": "Battle"
         },
         "1x18": {
           "en": "Gunboat"
         },
-        "1x20": {
-          "en": "To Industria Again"
+        "1x17": {
+          "en": "Battle"
         },
         "1x19": {
           "en": "Giant Tsunami"
+        },
+        "1x20": {
+          "en": "To Industria Again"
         },
         "1x21": {
           "en": "The Citizens Underground"
@@ -798,11 +798,11 @@
         "1x22": {
           "en": "Rescue"
         },
-        "1x24": {
-          "en": "Gigant"
-        },
         "1x23": {
           "en": "Solar Tower"
+        },
+        "1x24": {
+          "en": "Gigant"
         },
         "1x25": {
           "en": "The End of Industria"
